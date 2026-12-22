@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}Scrivistorie — {{ "home-title"|t }}{% endblock %}
+{% block meta %}<meta name="cs-mode" content="server">{% endblock %}
+{% block body %}
+<button class="theme-toggle home-theme" data-theme-toggle title="{{ "theme-toggle-title"|t }}">☾</button>
+<div class="home-user">
+  <span>{{ user }}</span>
+  <a class="btn-small" href="/profilo">{{ "home-account"|t }}</a>
+  {% if admin %}<button class="btn-small" data-action="users">{{ "menu-users"|t }}</button>{% endif %}
+  <form method="post" action="/logout"><button class="btn-small" type="submit">{{ "logout"|t }}</button></form>
+</div>
+<main class="home">
+  <h1 class="brand-big">Scrivistorie</h1>
+  <p class="lead">{{ "home-account-ready"|t }}</p>
+  <div class="home-app-only">
+    <p>{{ "home-app-only"|t_html }}</p>
+    <ol class="home-steps">
+      <li>{{ "home-step-1"|t_html }}</li>
+      <li>{{ "home-step-2-before"|t_html }} <code class="home-server-url">{{ server_url }}</code>{{ "home-step-2-after"|t }}</li>
+      <li>{{ "home-step-3"|t_html }}</li>
+    </ol>
+  </div>
+  <p><a class="btn-small" href="/profilo">{{ "menu-account-short"|t }}</a></p>
+  {% if admin %}
+  <section class="home-lingue" data-lingue-sezione>
+    <h2>{{ "home-lingue"|t }}</h2>
+    <ul class="lingue-lista">
+      {% for (tag, nome) in lingue %}<li data-lingua="{{ tag }}"><span class="lingue-nome">{{ nome }}<small> {{ tag }}</small></span></li>
+      {% endfor %}
+    </ul>
+    <p><button class="btn-small" data-action="languages">{{ "home-lingue-gestisci"|t }}</button></p>
+  </section>
+  <p class="home-shutdown solo-computer"><button class="btn-small" data-action="shutdown" title="{{ "home-shutdown-title"|t }}">⏻ {{ "home-shutdown"|t }}</button></p>
+  {% endif %}
+</main>
+{% endblock %}

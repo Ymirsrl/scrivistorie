@@ -1,0 +1,39 @@
+[package]
+name = "cs-crypto"
+description = "Cifratura degli spazi di Scrivistorie: buste XChaCha20-Poly1305, portachiavi, slot, sottochiavi, chiave di recupero, condivisione post-quantistica (X-Wing), firme ibride (ML-DSA-65 + Ed25519)"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+cs-i18n.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+uuid.workspace = true
+blake3.workspace = true
+thiserror.workspace = true
+# `zeroize`: lo stato del cifrario e i blocchi di memoria di Argon2id si azzerano quando si buttano
+# (revisione di sicurezza del 30 novembre 2026, M3).
+chacha20poly1305 = { version = "0.11", default-features = false, features = ["alloc", "zeroize"] }
+argon2 = { version = "0.6", default-features = false, features = ["alloc", "zeroize"] }
+hkdf = "0.13"
+sha2 = { version = "0.11", features = ["zeroize"] }
+# Confronti a tempo costante delle chiavi (B2).
+subtle = "2.6"
+# Le password in forma NFC: la stessa password scritta su sistemi diversi dà la stessa chiave (B5).
+unicode-normalization = "0.1"
+zeroize = { version = "1", features = ["derive"] }
+getrandom = "0.4"
+base64 = "0.23"
+# Condivisione post-quantistica: X-Wing (ML-KEM-768 + X25519), vedi docs/cifratura.md.
+x-wing = { version = "0.1.1", features = ["getrandom", "zeroize"] }
+# Firme ibride (chi ha scritto cosa): ML-DSA-65 (FIPS 204) + Ed25519, vedi docs/cifratura.md.
+ml-dsa = { version = "0.1.2", default-features = false, features = ["alloc", "zeroize"] }
+ed25519-dalek = { version = "3.0.0", default-features = false, features = ["alloc", "zeroize"] }
+
+[dev-dependencies]
+tempfile.workspace = true
+
+[lints]
+workspace = true

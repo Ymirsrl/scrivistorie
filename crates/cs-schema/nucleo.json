@@ -1,0 +1,928 @@
+{
+  "format": 1,
+  "version": 1,
+  "reserved": [
+    "figli",
+    "genitore",
+    "tipo",
+    "type",
+    "id",
+    "format",
+    "data",
+    "date",
+    "timeline",
+    "evento",
+    "eventi",
+    "calendario",
+    "stato",
+    "tag",
+    "tags",
+    "etichette",
+    "schema",
+    "spazio",
+    "elemento",
+    "titolo",
+    "nome",
+    "title",
+    "alias",
+    "autore",
+    "note",
+    "appunti",
+    "ordine",
+    "icona",
+    "colore"
+  ],
+  "types": [
+    {
+      "format": 1,
+      "id": "01a1b7c0-0000-7000-8000-000000000003",
+      "key": "appunto",
+      "label": "Appunto",
+      "plural": "Appunti",
+      "body": true,
+      "title_field": "titolo",
+      "children": [
+        "appunto"
+      ],
+      "fields": [
+        {
+          "id": "01a1b7c0-0000-7000-8000-000000000001",
+          "key": "titolo",
+          "label": "Titolo",
+          "kind": "text"
+        },
+        {
+          "id": "01a1b7c0-0000-7000-8000-000000000002",
+          "key": "alias",
+          "label": "Alias",
+          "kind": "aliases",
+          "help": "Altri nomi, separati da virgole: il menu [[ li trova e li usa come testo del collegamento"
+        },
+        {
+          "id": "01a1b7c0-0000-7000-8000-000000000062",
+          "key": "autore",
+          "label": "Autore",
+          "kind": "tags",
+          "help": "Uno o più nomi, separati da virgole"
+        },
+        {
+          "id": "01a1b7c0-0000-7000-8000-000000000056",
+          "key": "quando",
+          "label": "Quando",
+          "kind": "story_date",
+          "help": "La data nel calendario della storia: compare nella linea del tempo"
+        }
+      ]
+    },
+    {
+      "format": 1,
+      "id": "01a1b7c0-0000-7000-8000-000000000006",
+      "key": "progetto",
+      "label": "Progetto",
+      "plural": "Progetti",
+      "body": true,
+      "title_field": "titolo",
+      "children": [
+        "appunto"
+      ],
+      "fields": [
+        {
+          "id": "01a1b7c0-0000-7000-8000-000000000004",
+          "key": "titolo",
+          "label": "Titolo",
+          "kind": "text"
+        },
+        {
+          "id": "01a1b7c0-0000-7000-8000-000000000005",
+          "key": "alias",
+          "label": "Alias",
+          "kind": "aliases",
+          "help": "Altri nomi, separati da virgole: il menu [[ li trova e li usa come testo del collegamento"
+        },
+        {
+          "id": "01a1b7c0-0000-7000-8000-000000000063",
+          "key": "autore",
+          "label": "Autore",
+          "kind": "tags",
+          "help": "Uno o più nomi, separati da virgole"
+        },
+        {
+          "id": "01a1b7c0-0000-7000-8000-000000000057",
+          "key": "quando",
+          "label": "Quando",
+          "kind": "story_date",
+          "help": "La data nel calendario della storia: compare nella linea del tempo"
+        }
+      ]
+    },
+    {
+      "format": 1,
+      "id": "01a1b7c0-0000-7000-8000-00000000000c",
+      "key": "libro",
+      "label": "Libro",
+      "plural": "Libri",
+      "body": true,
+      "title_field": "titolo",
+      "children": [
+        "appunto"
+      ],
+      "fields": [
+        {
+          "id": "01a1b7c0-0000-7000-8000-000000000007",
+          "key": "titolo",
+          "label": "Titolo",
+          "kind": "text"
+        },
+        {
+          "id": "01a1b7c0-0000-7000-8000-000000000008",
+          "key": "alias",
+          "label": "Alias",
+          "kind": "aliases",
+          "help": "Altri nomi, separati da virgole: il menu [[ li trova e li usa come testo del collegamento"
+        },
+        {
+          "id": "01a1b7c0-0000-7000-8000-000000000009",
+          "key": "autore",
+          "label": "Autore",
+          "kind": "tags",
+          "help": "Uno o più nomi, separati da virgole"
+        },
+        {
+          "id": "01a1b7c0-0000-7000-8000-00000000000a",
+          "key": "sottotitolo",
+          "label": "Sottotitolo",
+          "kind": "text"
+        },
+        {
+          "id": "01a1b7c0-0000-7000-8000-00000000000b",
+          "key": "copertina",
+          "label": "Copertina",
+          "kind": "image",
+          "help": "Diventa la copertina dell'EPUB"
+        },
+        {
+          "id": "01a1b7c0-0000-7000-8000-000000000058",
+          "key": "quando",
+          "label": "Quando",
+          "kind": "story_date",
+          "help": "La data nel calendario della storia: compare nella linea del tempo"
+        }
+      ]
+    },
+    {
+      "format": 1,
+      "id": "01a1b7c0-0000-7000-8000-00000000000f",
+      "key": "capitolo",
+      "label": "Capitolo",
+      "plural": "Capitoli",
+      "body": true,
+      "title_field": "titolo",
+      "children": [
+        "appunto"
+      ],
+      "fields": [
+        {
+          "id": "01a1b7c0-0000-7000-8000-00000000000d",
+          "key": "titolo",
+          "label": "Titolo",
+          "kind": "text"
+        },
+        {
+          "id": "01a1b7c0-0000-7000-8000-00000000000e",
+          "key": "alias",
+          "label": "Alias",
+          "kind": "aliases",
+          "help": "Altri nomi, separati da virgole: il menu [[ li trova e li usa come testo del collegamento"
+        },
+        {
+          "id": "01a1b7c0-0000-7000-8000-000000000064",
+          "key": "autore",
+          "label": "Autore",
+          "kind": "tags",
+          "help": "Uno o più nomi, separati da virgole"
+        },
+        {
+          "id": "01a1b7c0-0000-7000-8000-000000000060",
+          "key": "copertina",
+          "label": "Copertina",
+          "kind": "image",
+          "help": "Nell'esportazione sta prima del titolo del capitolo, su una pagina sua nel PDF"
+        },
+        {
+          "id": "01a1b7c0-0000-7000-8000-000000000059",
+          "key": "quando",
+          "label": "Quando",
+          "kind": "story_date",
+          "help": "La data nel calendario della storia: compare nella linea del tempo"
+        }
+      ]
+    },
+    {
+      "format": 1,
+      "id": "01a1b7c0-0000-7000-8000-000000000012",
+      "key": "scena",
+      "label": "Scena",
+      "plural": "Scene",
+      "body": true,
+      "title_field": "titolo",
+      "children": [
+        "appunto"
+      ],
+      "fields": [
+        {
+          "id": "01a1b7c0-0000-7000-8000-000000000010",
+          "key": "titolo",
+          "label": "Titolo",
+          "kind": "text"
+        },
+        {
+          "id": "01a1b7c0-0000-7000-8000-000000000011",
+          "key": "alias",
+          "label": "Alias",
+          "kind": "aliases",
+          "help": "Altri nomi, separati da virgole: il menu [[ li trova e li usa come testo del collegamento"
+        },
+        {
+          "id": "01a1b7c0-0000-7000-8000-000000000065",
+          "key": "autore",
+          "label": "Autore",
+          "kind": "tags",
+          "help": "Uno o più nomi, separati da virgole"
+        },
+        {
+          "id": "01a1b7c0-0000-7000-8000-00000000004a",
+          "key": "quando",
+          "label": "Quando",
+          "kind": "story_date",
+          "help": "La data della scena nel calendario della storia: compare nella linea del tempo"
+        }
+      ]
+    },
+    {
+      "format": 1,
+      "id": "01a1b7c0-0000-7000-8000-000000000016",
+      "key": "racconto",
+      "label": "Racconto",
+      "plural": "Racconti",
+      "body": true,
+      "title_field": "titolo",
+      "children": [
+        "appunto"
+      ],
+      "fields": [
+        {
+          "id": "01a1b7c0-0000-7000-8000-000000000013",
+          "key": "titolo",
+          "label": "Titolo",
+          "kind": "text"
+        },
+        {
+          "id": "01a1b7c0-0000-7000-8000-000000000014",
+          "key": "alias",
+          "label": "Alias",
+          "kind": "aliases",
+          "help": "Altri nomi, separati da virgole: il menu [[ li trova e li usa come testo del collegamento"
+        },
+        {
+          "id": "01a1b7c0-0000-7000-8000-000000000015",
+          "key": "autore",
+          "label": "Autore",
+          "kind": "tags",
+          "help": "Uno o più nomi, separati da virgole"
+        },
+        {
+          "id": "01a1b7c0-0000-7000-8000-000000000061",
+          "key": "copertina",
+          "label": "Copertina",
+          "kind": "image",
+          "help": "Nell'esportazione sta prima del titolo del racconto; esportando solo il racconto, è la copertina"
+        },
+        {
+          "id": "01a1b7c0-0000-7000-8000-00000000005a",
+          "key": "quando",
+          "label": "Quando",
+          "kind": "story_date",
+          "help": "La data nel calendario della storia: compare nella linea del tempo"
+        }
+      ]
+    },
+    {
+      "format": 1,
+      "id": "01a1b7c0-0000-7000-8000-00000000001a",
+      "key": "articolo",
+      "label": "Articolo",
+      "plural": "Articoli",
+      "body": true,
+      "title_field": "titolo",
+      "children": [
+        "appunto"
+      ],
+      "fields": [
+        {
+          "id": "01a1b7c0-0000-7000-8000-000000000017",
+          "key": "titolo",
+          "label": "Titolo",
+          "kind": "text"
+        },
+        {
+          "id": "01a1b7c0-0000-7000-8000-000000000018",
+          "key": "alias",
+          "label": "Alias",
+          "kind": "aliases",
+          "help": "Altri nomi, separati da virgole: il menu [[ li trova e li usa come testo del collegamento"
+        },
+        {
+          "id": "01a1b7c0-0000-7000-8000-000000000019",
+          "key": "autore",
+          "label": "Autore",
+          "kind": "tags",
+          "help": "Uno o più nomi, separati da virgole"
+        },
+        {
+          "id": "01a1b7c0-0000-7000-8000-00000000005b",
+          "key": "quando",
+          "label": "Quando",
+          "kind": "story_date",
+          "help": "La data nel calendario della storia: compare nella linea del tempo"
+        }
+      ]
+    },
+    {
+      "format": 1,
+      "id": "01a1b7c0-0000-7000-8000-00000000001e",
+      "key": "personaggio",
+      "label": "Personaggio",
+      "plural": "Personaggi",
+      "body": true,
+      "title_field": "nome",
+      "children": [
+        "appunto"
+      ],
+      "fields": [
+        {
+          "id": "01a1b7c0-0000-7000-8000-00000000001b",
+          "key": "nome",
+          "label": "Nome",
+          "kind": "text"
+        },
+        {
+          "id": "01a1b7c0-0000-7000-8000-00000000001c",
+          "key": "alias",
+          "label": "Alias",
+          "kind": "aliases",
+          "help": "Altri nomi, separati da virgole: il menu [[ li trova e li usa come testo del collegamento"
+        },
+        {
+          "id": "01a1b7c0-0000-7000-8000-000000000066",
+          "key": "autore",
+          "label": "Autore",
+          "kind": "tags",
+          "help": "Uno o più nomi, separati da virgole"
+        },
+        {
+          "id": "01a1b7c0-0000-7000-8000-00000000001d",
+          "key": "ritratto",
+          "label": "Ritratto",
+          "kind": "image"
+        },
+        {
+          "id": "01a1b7c0-0000-7000-8000-00000000005c",
+          "key": "quando",
+          "label": "Quando",
+          "kind": "story_date",
+          "help": "La data nel calendario della storia: compare nella linea del tempo"
+        }
+      ]
+    },
+    {
+      "format": 1,
+      "id": "01a1b7c0-0000-7000-8000-000000000022",
+      "key": "luogo",
+      "label": "Luogo",
+      "plural": "Luoghi",
+      "body": true,
+      "title_field": "nome",
+      "children": [
+        "appunto"
+      ],
+      "fields": [
+        {
+          "id": "01a1b7c0-0000-7000-8000-00000000001f",
+          "key": "nome",
+          "label": "Nome",
+          "kind": "text"
+        },
+        {
+          "id": "01a1b7c0-0000-7000-8000-000000000020",
+          "key": "alias",
+          "label": "Alias",
+          "kind": "aliases",
+          "help": "Altri nomi, separati da virgole: il menu [[ li trova e li usa come testo del collegamento"
+        },
+        {
+          "id": "01a1b7c0-0000-7000-8000-000000000067",
+          "key": "autore",
+          "label": "Autore",
+          "kind": "tags",
+          "help": "Uno o più nomi, separati da virgole"
+        },
+        {
+          "id": "01a1b7c0-0000-7000-8000-000000000021",
+          "key": "mappa",
+          "label": "Mappa",
+          "kind": "image"
+        },
+        {
+          "id": "01a1b7c0-0000-7000-8000-00000000005d",
+          "key": "quando",
+          "label": "Quando",
+          "kind": "story_date",
+          "help": "La data nel calendario della storia: compare nella linea del tempo"
+        }
+      ]
+    },
+    {
+      "format": 1,
+      "id": "01a1b7c0-0000-7000-8000-000000000026",
+      "key": "oggetto",
+      "label": "Oggetto",
+      "plural": "Oggetti",
+      "body": true,
+      "title_field": "nome",
+      "children": [
+        "appunto"
+      ],
+      "fields": [
+        {
+          "id": "01a1b7c0-0000-7000-8000-000000000023",
+          "key": "nome",
+          "label": "Nome",
+          "kind": "text"
+        },
+        {
+          "id": "01a1b7c0-0000-7000-8000-000000000024",
+          "key": "alias",
+          "label": "Alias",
+          "kind": "aliases",
+          "help": "Altri nomi, separati da virgole: il menu [[ li trova e li usa come testo del collegamento"
+        },
+        {
+          "id": "01a1b7c0-0000-7000-8000-000000000068",
+          "key": "autore",
+          "label": "Autore",
+          "kind": "tags",
+          "help": "Uno o più nomi, separati da virgole"
+        },
+        {
+          "id": "01a1b7c0-0000-7000-8000-000000000025",
+          "key": "immagine",
+          "label": "Immagine",
+          "kind": "image"
+        },
+        {
+          "id": "01a1b7c0-0000-7000-8000-00000000005e",
+          "key": "quando",
+          "label": "Quando",
+          "kind": "story_date",
+          "help": "La data nel calendario della storia: compare nella linea del tempo"
+        }
+      ]
+    },
+    {
+      "format": 1,
+      "id": "01a1b7c0-0000-7000-8000-000000000031",
+      "key": "commento",
+      "label": "Commento",
+      "plural": "Commenti",
+      "body": true,
+      "title_field": "citazione",
+      "children": [],
+      "fields": [
+        {
+          "id": "01a1b7c0-0000-7000-8000-000000000027",
+          "key": "blocco",
+          "label": "Blocco",
+          "kind": "text"
+        },
+        {
+          "id": "01a1b7c0-0000-7000-8000-000000000028",
+          "key": "oggetto",
+          "label": "Elemento",
+          "kind": "text"
+        },
+        {
+          "id": "01a1b7c0-0000-7000-8000-000000000029",
+          "key": "da",
+          "label": "Da",
+          "kind": "number",
+          "decimals": 0
+        },
+        {
+          "id": "01a1b7c0-0000-7000-8000-00000000002a",
+          "key": "a",
+          "label": "A",
+          "kind": "number",
+          "decimals": 0
+        },
+        {
+          "id": "01a1b7c0-0000-7000-8000-00000000002b",
+          "key": "citazione",
+          "label": "Citazione",
+          "kind": "long_text"
+        },
+        {
+          "id": "01a1b7c0-0000-7000-8000-00000000002e",
+          "key": "stato",
+          "label": "Stato",
+          "kind": "select",
+          "options": [
+            {
+              "id": "01a1b7c0-0000-7000-8000-00000000002c",
+              "key": "aperto",
+              "label": "Aperto"
+            },
+            {
+              "id": "01a1b7c0-0000-7000-8000-00000000002d",
+              "key": "risolto",
+              "label": "Risolto"
+            },
+            {
+              "id": "01a1b7c0-0000-7000-8000-00000000003e",
+              "key": "accettato",
+              "label": "Accettato"
+            },
+            {
+              "id": "01a1b7c0-0000-7000-8000-00000000003f",
+              "key": "rifiutato",
+              "label": "Rifiutato"
+            }
+          ]
+        },
+        {
+          "id": "01a1b7c0-0000-7000-8000-00000000002f",
+          "key": "autore",
+          "label": "Autore",
+          "kind": "text"
+        },
+        {
+          "id": "01a1b7c0-0000-7000-8000-000000000030",
+          "key": "in_risposta_a",
+          "label": "In risposta a",
+          "kind": "text"
+        },
+        {
+          "id": "01a1b7c0-0000-7000-8000-000000000040",
+          "key": "deciso_da",
+          "label": "Deciso da",
+          "kind": "text"
+        },
+        {
+          "id": "01a1b7c0-0000-7000-8000-000000000041",
+          "key": "deciso_il",
+          "label": "Deciso il",
+          "kind": "text"
+        },
+        {
+          "id": "01a1b7c0-0000-7000-8000-000000000042",
+          "key": "via_ai",
+          "label": "Scritto dall'AI",
+          "kind": "text"
+        },
+        {
+          "id": "01a1b7c0-0000-7000-8000-000000000043",
+          "key": "dialogo_ai",
+          "label": "Dialogo con l'AI",
+          "kind": "text"
+        }
+      ],
+      "hidden": true
+    },
+    {
+      "format": 1,
+      "id": "01a1b7c0-0000-7000-8000-00000000004b",
+      "key": "calendario",
+      "label": "Calendario",
+      "plural": "Calendari",
+      "body": true,
+      "title_field": "nome",
+      "fields": [
+        {
+          "id": "01a1b7c0-0000-7000-8000-00000000004c",
+          "key": "nome",
+          "label": "Nome",
+          "kind": "text"
+        },
+        {
+          "id": "01a1b7c0-0000-7000-8000-00000000004d",
+          "key": "alias",
+          "label": "Alias",
+          "kind": "aliases",
+          "help": "Altri nomi, separati da virgole"
+        },
+        {
+          "id": "01a1b7c0-0000-7000-8000-000000000069",
+          "key": "autore",
+          "label": "Autore",
+          "kind": "tags",
+          "help": "Uno o più nomi, separati da virgole"
+        },
+        {
+          "id": "01a1b7c0-0000-7000-8000-00000000004e",
+          "key": "fondamentale",
+          "label": "Fondamentale",
+          "kind": "boolean",
+          "help": "Non serve più: un calendario in cima (non dentro un altro calendario) è fondamentale per ciò che gli sta accanto; i calendari dentro di lui sono i suoi aggiuntivi",
+          "deprecated": true
+        },
+        {
+          "id": "01a1b7c0-0000-7000-8000-00000000004f",
+          "key": "mesi",
+          "label": "Mesi",
+          "kind": "long_text",
+          "help": "Uno per riga, con il numero dei giorni: «Brumaio 30». Vuoto: i dodici mesi del calendario gregoriano"
+        },
+        {
+          "id": "01a1b7c0-0000-7000-8000-000000000050",
+          "key": "ere",
+          "label": "Ere",
+          "kind": "long_text",
+          "help": "Una per riga, con l'anno in cui comincia: «Seconda Era 1000». L'anno 1000 diventa l'anno 1 della Seconda Era"
+        },
+        {
+          "id": "01a1b7c0-0000-7000-8000-000000000051",
+          "key": "ore",
+          "label": "Ore al giorno",
+          "kind": "number",
+          "decimals": 0,
+          "help": "Vuoto: 24"
+        },
+        {
+          "id": "01a1b7c0-0000-7000-8000-000000000052",
+          "key": "primo_anno",
+          "label": "Primo anno",
+          "kind": "number",
+          "decimals": 0,
+          "help": "Il numero del primo anno (vuoto: 0 per un fondamentale, 1 per un aggiuntivo)"
+        },
+        {
+          "id": "01a1b7c0-0000-7000-8000-000000000053",
+          "key": "ultimo_anno",
+          "label": "Ultimo anno",
+          "kind": "number",
+          "decimals": 0,
+          "help": "Solo per un calendario fondamentale: fin dove arriva (vuoto: senza fine)"
+        },
+        {
+          "id": "01a1b7c0-0000-7000-8000-000000000054",
+          "key": "inizio",
+          "label": "Comincia nell'anno",
+          "kind": "number",
+          "decimals": 0,
+          "help": "Per un calendario aggiuntivo (dentro un altro calendario): l'anno del fondamentale in cui comincia il suo primo anno"
+        },
+        {
+          "id": "01a1b7c0-0000-7000-8000-000000000055",
+          "key": "fine",
+          "label": "Finisce nell'anno",
+          "kind": "number",
+          "decimals": 0,
+          "help": "Per un calendario aggiuntivo: l'ultimo anno del fondamentale che copre (vuoto: senza fine)"
+        }
+      ],
+      "children": [
+        "calendario"
+      ]
+    }
+  ],
+  "relations": [
+    {
+      "format": 1,
+      "id": "01a1b7c0-0000-7000-8000-000000000032",
+      "key": "progetto_libro",
+      "label": "Libri",
+      "inverse_label": "Progetto",
+      "from": [
+        "progetto"
+      ],
+      "to": [
+        "libro"
+      ],
+      "structural": true
+    },
+    {
+      "format": 1,
+      "id": "01a1b7c0-0000-7000-8000-000000000033",
+      "key": "progetto_racconto",
+      "label": "Racconti",
+      "inverse_label": "Progetto",
+      "from": [
+        "progetto"
+      ],
+      "to": [
+        "racconto"
+      ],
+      "structural": true
+    },
+    {
+      "format": 1,
+      "id": "01a1b7c0-0000-7000-8000-000000000034",
+      "key": "progetto_articolo",
+      "label": "Articoli",
+      "inverse_label": "Progetto",
+      "from": [
+        "progetto"
+      ],
+      "to": [
+        "articolo"
+      ],
+      "structural": true
+    },
+    {
+      "format": 1,
+      "id": "01a1b7c0-0000-7000-8000-000000000035",
+      "key": "libro_capitolo",
+      "label": "Capitoli",
+      "inverse_label": "Libro",
+      "from": [
+        "libro"
+      ],
+      "to": [
+        "capitolo"
+      ],
+      "structural": true
+    },
+    {
+      "format": 1,
+      "id": "01a1b7c0-0000-7000-8000-000000000036",
+      "key": "libro_racconto",
+      "label": "Racconti",
+      "inverse_label": "Libro",
+      "from": [
+        "libro"
+      ],
+      "to": [
+        "racconto"
+      ],
+      "structural": true
+    },
+    {
+      "format": 1,
+      "id": "01a1b7c0-0000-7000-8000-000000000037",
+      "key": "capitolo_scena",
+      "label": "Scene",
+      "inverse_label": "Capitolo",
+      "from": [
+        "capitolo"
+      ],
+      "to": [
+        "scena"
+      ],
+      "structural": true
+    },
+    {
+      "format": 1,
+      "id": "01a1b7c0-0000-7000-8000-000000000038",
+      "key": "racconto_scena",
+      "label": "Scene",
+      "inverse_label": "Racconto",
+      "from": [
+        "racconto"
+      ],
+      "to": [
+        "scena"
+      ],
+      "structural": true
+    },
+    {
+      "format": 1,
+      "id": "01a1b7c0-0000-7000-8000-000000000039",
+      "key": "luogo_luogo",
+      "label": "Luoghi interni",
+      "inverse_label": "Si trova in",
+      "from": [
+        "luogo"
+      ],
+      "to": [
+        "luogo"
+      ],
+      "structural": true
+    },
+    {
+      "format": 1,
+      "id": "01a1b7c0-0000-7000-8000-00000000003a",
+      "key": "personaggi",
+      "label": "Personaggi",
+      "inverse_label": "Appare in",
+      "from": [
+        "scena",
+        "capitolo",
+        "racconto"
+      ],
+      "to": [
+        "personaggio"
+      ],
+      "cardinality": "many",
+      "inverse_cardinality": "many",
+      "ordered": true,
+      "attributes": [
+        {
+          "id": "01a1b7c0-0000-7000-8000-000000000044",
+          "key": "ruolo",
+          "label": "Ruolo",
+          "kind": "select",
+          "help": "Che parte ha il personaggio qui",
+          "options": [
+            {
+              "id": "01a1b7c0-0000-7000-8000-000000000045",
+              "key": "protagonista",
+              "label": "Protagonista"
+            },
+            {
+              "id": "01a1b7c0-0000-7000-8000-000000000046",
+              "key": "antagonista",
+              "label": "Antagonista"
+            },
+            {
+              "id": "01a1b7c0-0000-7000-8000-000000000047",
+              "key": "comprimario",
+              "label": "Comprimario"
+            },
+            {
+              "id": "01a1b7c0-0000-7000-8000-000000000048",
+              "key": "comparsa",
+              "label": "Comparsa"
+            },
+            {
+              "id": "01a1b7c0-0000-7000-8000-000000000049",
+              "key": "citato",
+              "label": "Solo citato"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "format": 1,
+      "id": "01a1b7c0-0000-7000-8000-00000000003b",
+      "key": "luogo",
+      "label": "Luoghi",
+      "inverse_label": "Ambientato qui",
+      "from": [
+        "scena",
+        "capitolo",
+        "racconto"
+      ],
+      "to": [
+        "luogo"
+      ],
+      "cardinality": "many",
+      "inverse_cardinality": "many",
+      "ordered": true
+    },
+    {
+      "format": 1,
+      "id": "01a1b7c0-0000-7000-8000-00000000003c",
+      "key": "oggetti",
+      "label": "Oggetti",
+      "inverse_label": "Compare in",
+      "from": [
+        "scena",
+        "capitolo",
+        "racconto"
+      ],
+      "to": [
+        "oggetto"
+      ],
+      "cardinality": "many",
+      "inverse_cardinality": "many",
+      "ordered": true
+    },
+    {
+      "format": 1,
+      "id": "01a1b7c0-0000-7000-8000-00000000003d",
+      "key": "possiede",
+      "label": "Possiede",
+      "inverse_label": "Appartiene a",
+      "from": [
+        "personaggio"
+      ],
+      "to": [
+        "oggetto"
+      ],
+      "cardinality": "many",
+      "inverse_cardinality": "many"
+    },
+    {
+      "format": 1,
+      "id": "01a1b7c0-0000-7000-8000-00000000005f",
+      "key": "collegamento",
+      "label": "Collegamenti",
+      "inverse_label": "Collegamenti",
+      "from": [],
+      "to": [],
+      "cardinality": "many",
+      "inverse_cardinality": "many",
+      "symmetric": true
+    }
+  ]
+}

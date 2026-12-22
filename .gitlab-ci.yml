@@ -1,0 +1,85 @@
+# Pipeline di Scrivistorie: test e deploy di `scrivistorie-server` sullo swarm.
+#
+# Gira sullo stesso runner di contastorie e subtracker: executor `shell`, tag `swarm`,
+# installato sul nodo swarm. I job usano il docker del nodo; non c'è registry, l'immagine
+# vive sul nodo che la costruisce (e per questo lo swarm resta a un nodo solo).
+#
+# Senza pipeline il deploy si fa a mano sul server con lo stesso script:
+#
+#     cd /srv/scrivistorie && git pull && ./ci/deploy.sh
+#
+# Il deploy non tocca il compose di produzione: costruisce l'immagine e la sostituisce nel
+# servizio già in esecuzione (vedi `ci/deploy.sh`). Il primo avvio e le modifiche al
+# compose si fanno a mano con `docker stack deploy`; il compose è `docker-compose.yml`, gli altri modelli in `deploy/`.
+#
+# Cosa serve sul nodo, una volta sola: che l'utente del runner possa usare docker
+# (`usermod -aG docker gitlab-runner`, già fatto per contastorie).
+#
+# Solo il server: l'app (desktop e Tauri) si compila da sé, chi la usa la costruisce.
+
+stages:
+  - prova
+  - deploy
+
+variables:
+  # Il tag dell'immagine si ricava dagli identificatori git dei file: serve il repository
+  # completo, non un clone superficiale.
+  GIT_DEPTH: "0"
+  STACK: scrivistorie
+  IMAGE: scrivistorie
+
+# --- Prova -------------------------------------------------------------------
+#
+# Test in un container Rust con il repository montato, non nell'immagine di costruzione:
+# quella contiene solo ciò che serve al server, e i test d'integrazione (`crates/*/tests`,
+# il controllo dei messaggi che legge template e `web/src`) non girerebbero.
+#
+# `cargo test` senza `-p`: tutti i crate tranne cs-app (fuori dai `default-members`, vuole
+# WebKitGTK). Gli e2e di Playwright non girano qui: vogliono Chromium e due app accese, si
+# lanciano a mano (vedi CLAUDE.md).
+#
+# I volumi con nome tengono la cache di compilazione tra una pipeline e l'altra. Niente
+# informazioni di debug: i test non le usano, e su un workspace così pesano gigabyte.
+prova:
+  stage: prova
+  tags: [swarm]
+  variables:
+    RUST: rust:1.97-slim-trixie
+  script:
+    - >
+      docker run --rm
+      -v "$CI_PROJECT_DIR":/app -w /app
+      -v scrivistorie-target:/app/target
+      -v scrivistorie-cargo:/usr/local/cargo/registry
+      -e CARGO_PROFILE_DEV_DEBUG=0
+      -e CARGO_PROFILE_TEST_DEBUG=0
+      -e CARGO_INCREMENTAL=0
+      "$RUST" sh -c
+      "apt-get update -qq && apt-get install -y -qq procps >/dev/null && cargo test --locked"
+    # `procps` per il programma `kill`: l'immagine slim ha solo quello interno della shell, e
+    # cs-ai chiude il gruppo di processi di un agente lanciando `kill` (il test
+    # `stop_ignorato_e_figli_chiusi` lo controlla, e senza fallisce).
+    # clippy non c'è: le immagini ufficiali di Rust installano il profilo minimo. Per averlo
+    # anche qui, al costo di scaricare la componente a ogni pipeline, si antepone
+    # `rustup component add clippy && cargo clippy --workspace --exclude cs-app --tests -- -D warnings &&`.
+
+# --- Deploy ------------------------------------------------------------------
+#
+# Tutta la logica sta in `ci/deploy.sh`. `resource_group` serializza i deploy: due push
+# ravvicinati non devono costruire e riavviare insieme.
+#
+# L'indirizzo dell'ambiente si legge da una variabile del progetto (Settings → CI/CD →
+# Variables, `SCRIVISTORIE_PUBBLICO`, per esempio https://storie.esempio.it): così il
+# dominio non sta nel repository. Senza, GitLab mostra l'ambiente senza link.
+deploy:
+  stage: deploy
+  tags: [swarm]
+  resource_group: produzione
+  environment:
+    name: produzione
+    url: $SCRIVISTORIE_PUBBLICO
+  rules:
+    # Solo dal ramo principale: una pipeline di merge request non tocca la produzione.
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+  script:
+    - ./ci/deploy.sh

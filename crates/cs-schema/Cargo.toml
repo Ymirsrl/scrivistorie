@@ -1,0 +1,21 @@
+[package]
+name = "cs-schema"
+description = "Schema di Scrivistorie: tipi, campi tipizzati e relazioni, su tre livelli (nucleo, standard, utente)"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+cs-i18n.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+uuid.workspace = true
+unicode-normalization.workspace = true
+tracing.workspace = true
+
+[dev-dependencies]
+tempfile.workspace = true
+
+[lints]
+workspace = true

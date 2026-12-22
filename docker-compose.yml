@@ -1,0 +1,118 @@
+# Compose di produzione di scrivistorie-server, per swarm (come contastorie e subtracker).
+#
+# Le parti di Traefik (rete `proxy` ed etichette) mancano: vanno aggiunte nei punti segnati
+# «Traefik» qui sotto.
+#
+# Sul server il compose in uso è la copia in /docker/scrivistorie/, non questo file:
+# le modifiche (dominio, Traefik) si fanno lì, e questo resta il modello. Accanto alla copia
+# servono due file fuori da git, i cui modelli sono in `deploy/`; `./produzione.env` e
+# `./server.toml` qui sotto si risolvono rispetto a quella cartella:
+#
+#   install -d /docker/scrivistorie
+#   cp docker-compose.yml                /docker/scrivistorie/
+#   cp deploy/server.toml.example        /docker/scrivistorie/server.toml
+#   install -m 600 deploy/produzione.env.example /docker/scrivistorie/produzione.env
+#
+# La prima immagine la si costruisce a mano (poi lo fa la pipeline), poi si avvia lo stack:
+#
+#   cd /srv/scrivistorie && docker build -t scrivistorie:latest .
+#   docker stack deploy --resolve-image never -c /docker/scrivistorie/docker-compose.yml scrivistorie
+#
+# `--resolve-image never`: non c'è registry, l'immagine esiste solo sul nodo.
+#
+# Al primo avvio, senza account, il server scrive nei log il link per creare quello
+# dell'amministratore:
+#
+#   docker service logs scrivistorie_scrivistorie 2>&1 | grep /invito/
+#
+# Da lì in poi `ci/deploy.sh` aggiorna solo l'immagine del servizio; una modifica a questo
+# file si applica rilanciando a mano `docker stack deploy` come sopra. Il nome dello stack
+# (`scrivistorie`) e del servizio (`scrivistorie`) sono quelli che `ci/deploy.sh` cerca.
+
+services:
+  scrivistorie:
+    # `ci/deploy.sh` cambia l'immagine del servizio con `docker service update`; `latest` è
+    # l'ultima messa in produzione, per un `docker stack deploy` lanciato a mano.
+    image: scrivistorie:latest
+
+    # Traefik: qui la rete del proxy.
+    # networks:
+    #   - proxy
+
+    # I segreti (password SMTP, chiave segreta del captcha) fuori da questo file e fuori da
+    # git: vedi `deploy/produzione.env.example`. Il percorso è relativo al compose, e il file
+    # lo legge il docker che lancia il deploy, non il container.
+    env_file:
+      - ./produzione.env
+
+    environment:
+      # L'indirizzo pubblico: i link delle mail e del primo invito, e l'origine ammessa per
+      # i moduli. Deve essere quello che si scrive nel browser, con https (il cookie di
+      # sessione è `Secure`).
+      SCRIVISTORIE_URL: https://storie.esempio.it
+      # SCRIVISTORIE_DATA=/data e SCRIVISTORIE_BIND=0.0.0.0:4321 li fissa l'immagine.
+      # L'immagine distroless non ha /etc/localtime: senza, le ore nei log e nelle mail
+      # sarebbero UTC.
+      TZ: Europe/Rome
+      RUST_LOG: info
+      # Traefik: la sottorete della rete `proxy`, da cui il server accetta l'indirizzo vero
+      # di chi si collega (X-Forwarded-For). Senza, vede tutti con l'indirizzo di Traefik e
+      # i limiti per indirizzo valgono per tutti insieme. Quella giusta:
+      #   docker network inspect proxy --format '{{range .IPAM.Config}}{{.Subnet}}{{end}}'
+      # Non tutto 10.0.0.0/8: anche la rete `ingress` di Docker sta lì.
+      # SCRIVISTORIE_PROXY_FIDATI: 10.0.1.0/24
+
+    # Con Traefik sulla stessa rete la porta non si pubblica: il proxy arriva al servizio
+    # per nome. Pubblicandola, il server sarebbe raggiungibile anche in chiaro, con le
+    # password nel modulo d'accesso. Riattivare solo per una prova diretta.
+    # ports:
+    #   - target: 4321
+    #     published: 4321
+    #     protocol: tcp
+    #     mode: host
+
+    volumes:
+      # Tutto ciò che il server conserva: account (system.db), spazi, buste della
+      # sincronizzazione, pagine dei termini, dizionari. Senza questo volume un
+      # aggiornamento dell'immagine cancellerebbe tutto (`ci/deploy.sh` si rifiuta).
+      #
+      # Un volume con nome eredita dall'immagine il proprietario (uid 65532). Con un bind
+      # mount, invece, la cartella va intestata a mano prima del primo avvio:
+      #   install -d -o 65532 -g 65532 -m 700 /var/lib/scrivistorie
+      #   - /var/lib/scrivistorie:/data
+      - dati:/data
+      # Il file di configurazione, dove il server lo cerca da solo. In sola lettura: il
+      # server non ci scrive, e non deve poterlo fare.
+      - ./server.toml:/etc/scrivistorie/server.toml:ro
+
+    deploy:
+      # Una replica sola, sempre: gli account stanno in SQLite e le buste in file, nella
+      # stessa cartella. Due container sullo stesso volume si pesterebbero i piedi.
+      replicas: 1
+      update_config:
+        # Prima si ferma il vecchio, poi parte il nuovo: mai due server sugli stessi dati.
+        order: stop-first
+        failure_action: rollback
+      rollback_config:
+        order: stop-first
+      restart_policy:
+        condition: on-failure
+        delay: 5s
+        max_attempts: 5
+
+      # Traefik: qui le etichette. Stanno in `deploy:`, non a livello del servizio: il
+      # provider swarm di Traefik legge quelle del servizio, non quelle dei container.
+      # La porta del servizio è 4321 (SCRIVISTORIE_BIND, EXPOSE nel Dockerfile).
+      # labels:
+      #   - "traefik.enable=true"
+      #   - "traefik.http.services.scrivistorie.loadbalancer.server.port=4321"
+
+    # `restart:` in swarm non esiste: la politica di riavvio è `deploy.restart_policy`.
+
+volumes:
+  dati:
+
+# Traefik: la rete del proxy, già esistente.
+# networks:
+#   proxy:
+#     external: true

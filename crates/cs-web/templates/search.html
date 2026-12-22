@@ -1,0 +1,23 @@
+{% if hits.is_empty() %}
+<p class="empty">{% if query.is_empty() %}{{ "search-type"|t }}{% else %}{{ "search-none"|t1("query", query) }}{% endif %}</p>
+{% else %}
+<p class="search-total meta">{{ "search-docs"|t1("n", hits.len()) }}{% if capped() %}{{ "search-capped"|t }}{% endif %}</p>
+{% endif %}
+<ul class="search-results">
+  {% for h in hits %}
+  <li>
+    <a href="#" data-open="{{ h.object }}" data-space="{{ h.space }}" data-find="{{ query }}" {% if let Some(b) = h.block %}data-block="{{ b }}"{% endif %}>
+      <span class="hit-title">{% if h.title.is_empty() %}<em>{{ "untitled"|t }}</em>{% else %}{{ h.title }}{% endif %}{% if show_space %} <span class="hit-space">{{ h.space_name }}</span>{% endif %}{% if h.occorrenze > 1 %} <span class="hit-count" title="{{ "search-count-title"|t }}">{{ h.occorrenze }}</span>{% endif %}</span>
+      <span class="hit-snippet">{% for part in h.parts %}{% if part.1 %}<mark>{{ part.0 }}</mark>{% else %}{{ part.0 }}{% endif %}{% endfor %}</span>
+    </a>
+    {% if !h.altri.is_empty() %}
+    {% if compact() %}<details class="hit-others"><summary>{{ "search-other-points"|t1("n", h.occorrenze - 1) }}</summary>{% endif %}
+    {% for a in h.altri %}
+    <a href="#" class="hit-more" data-open="{{ h.object }}" data-space="{{ h.space }}" data-find="{{ query }}" data-block="{{ a.0 }}"><span class="hit-snippet">{% for part in a.1 %}{% if part.1 %}<mark>{{ part.0 }}</mark>{% else %}{{ part.0 }}{% endif %}{% endfor %}</span></a>
+    {% endfor %}
+    {% if h.occorrenze > h.altri.len() + 1 %}<span class="hit-rest meta">{{ "search-rest"|t1("n", h.occorrenze - h.altri.len() - 1) }}</span>{% endif %}
+    {% if compact() %}</details>{% endif %}
+    {% endif %}
+  </li>
+  {% endfor %}
+</ul>

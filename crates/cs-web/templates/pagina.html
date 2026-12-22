@@ -1,0 +1,13 @@
+{% extends "plain.html" %}
+{% block title %}Scrivistorie — {{ title }}{% endblock %}
+{% block body %}
+<article class="legal-page">
+{% if body.is_empty() %}
+<h2 class="auth-title">{{ title }}</h2>
+<p class="lead">{{ "legal-unpublished-1"|t }} <code>pagine/{{ nome }}.md</code> {{ "legal-unpublished-2"|t }}</p>
+{% else %}
+{{ body|safe }}
+{% endif %}
+</article>
+<p class="auth-note"><a href="/iscrizione">{{ "legal-back"|t }}</a> · <a href="/login">{{ "login-submit"|t }}</a></p>
+{% endblock %}

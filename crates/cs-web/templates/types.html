@@ -1,0 +1,21 @@
+{% if groups.is_empty() %}
+<p class="empty">{{ "types-no-items"|t }}</p>
+{% endif %}
+{% for g in groups %}
+<section class="type-group" data-type="{{ g.key }}" data-space="{{ g.space }}">
+  <h3 class="type-group-head" title="{{ "types-type-title"|t1("key", g.key) }}">{{ g.plural }} <span class="count">{{ g.len() }}</span>
+    <span class="type-group-tools">
+      {% if !g.selects.is_empty() %}<select class="type-group-by" aria-label="{{ "types-group-by-label"|t1("plural", g.plural) }}" title="{{ "types-group-by-title"|t }}">
+        <option value="">{{ "types-group-by"|t }}</option>
+        {% for f in g.selects %}<option value="{{ f.0 }}" data-options="{{ f.2 }}">{{ "types-by"|t1("field", f.1|lower) }}</option>{% endfor %}
+      </select>{% endif %}
+      <button type="button" class="icon-btn" data-action="type-table" data-space="{{ g.space }}" data-type="{{ g.key }}" data-label="{{ g.plural }}" title="{{ "types-table-title"|t }}" aria-label="{{ "types-table-of"|t1("plural", g.plural) }}">▦</button>
+    </span>
+  </h3>
+  <ul class="flat-list">
+    {% for o in g.objects %}
+    <li data-values="{{ o.1 }}"><a href="#" data-open="{{ o.0.id }}" data-space="{{ o.0.space }}">{% if o.0.title.is_empty() %}<em>{{ "untitled"|t }}</em>{% else %}{{ o.0.title }}{% endif %}</a></li>
+    {% endfor %}
+  </ul>
+</section>
+{% endfor %}

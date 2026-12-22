@@ -1,0 +1,29 @@
+[package]
+name = "cs-desktop"
+description = "Scrivistorie, l'app: un solo utente, cartelle di lavoro, AI; il server HTTP gira sul computer"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[lib]
+path = "src/lib.rs"
+
+[[bin]]
+name = "scrivistorie"
+path = "src/main.rs"
+
+[dependencies]
+cs-i18n.workspace = true
+cs-web = { workspace = true, features = ["ai"] }
+cs-crypto.workspace = true
+cs-core.workspace = true
+cs-ai.workspace = true
+tokio = { workspace = true, features = ["io-std", "io-util"] }
+serde_json.workspace = true
+clap.workspace = true
+tracing.workspace = true
+tracing-subscriber.workspace = true
+
+[lints]
+workspace = true

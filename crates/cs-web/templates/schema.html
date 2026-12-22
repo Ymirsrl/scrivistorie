@@ -1,0 +1,292 @@
+<div class="schema-editor" id="schema-editor">
+  <aside class="schema-types">
+    <ul class="schema-type-list">
+      {% for t in types %}
+      <li>
+        <a href="#" class="schema-type-link{% if let Some(s) = selected %}{% if s.key == t.key %} current{% endif %}{% endif %}{% if t.deprecated %} deprecated{% endif %}"
+           hx-get="/ui/schema?type={{ t.key }}" hx-target="#schema-editor" hx-swap="outerHTML" data-type="{{ t.key }}">
+          {{ t.label }}
+          {% if t.uses > 0 %}<span class="schema-uses" title="{{ "schema-type-uses-title"|t }}">{{ t.uses }}</span>{% endif %}
+          {% if t.level != "tuo" %}<span class="schema-lock" title="{{ "schema-type-locked-title"|t1("level", t.level) }}">🔒</span>{% endif %}
+        </a>
+      </li>
+      {% endfor %}
+    </ul>
+    <button type="button" class="btn-small schema-new" hx-get="/ui/schema" hx-target="#schema-editor" hx-swap="outerHTML">{{ "schema-new-type-button"|t }}</button>
+    <h4 class="schema-side-title">{{ "det-relations"|t }}</h4>
+    <ul class="schema-type-list schema-rel-list">
+      {% for r in relations %}
+      <li>
+        <a href="#" class="schema-rel-link{% if let Some(s) = rel_selected %}{% if s.key == r.key %} current{% endif %}{% endif %}{% if r.deprecated %} deprecated{% endif %}"
+           hx-get="/ui/schema?rel={{ r.key }}" hx-target="#schema-editor" hx-swap="outerHTML" data-rel="{{ r.key }}">
+          <span class="schema-rel-name">{{ r.label }}{% if !r.context.is_empty() %} <span class="schema-rel-context">{{ "schema-rel-context"|t1("type", r.context) }}</span>{% endif %}</span>
+          {% if r.structural %}<span class="schema-badge" title="{{ "schema-tree-rel-title"|t }}">{{ "schema-tree"|t }}</span>{% endif %}
+          {% if r.level != "tuo" %}<span class="schema-lock" title="{{ "schema-rel-locked-title"|t1("level", r.level) }}">🔒</span>{% endif %}
+        </a>
+      </li>
+      {% endfor %}
+    </ul>
+    <button type="button" class="btn-small schema-new" hx-get="/ui/schema?new=relation" hx-target="#schema-editor" hx-swap="outerHTML">{{ "schema-new-rel-button"|t }}</button>
+    <h4 class="schema-side-title">{{ "schema-shared"|t }}</h4>
+    <ul class="schema-type-list">
+      <li><a href="#" class="schema-standard-link{% if standard.is_some() %} current{% endif %}" hx-get="/ui/schema?standard=1" hx-target="#schema-editor" hx-swap="outerHTML">{{ "schema-standard"|t }}</a></li>
+    </ul>
+  </aside>
+
+  <section class="schema-main">
+    {% if !warnings.is_empty() %}
+    <div class="schema-warnings" role="alert">
+      <strong>{{ "schema-warnings"|t }}</strong>
+      <ul>{% for w in warnings %}<li><code>{{ w.0 }}</code>: {{ w.1 }}</li>{% endfor %}</ul>
+    </div>
+    {% endif %}
+
+    {% if let Some(t) = selected %}
+    <header class="schema-head">
+      <h3>{{ t.label }}</h3>
+      <span class="schema-level schema-level-{{ t.level }}">{% if t.level == "tuo" %}{{ "schema-type-yours"|t }}{% else %}{{ "schema-level"|t1("level", t.level) }}{% endif %}</span>
+      <code class="schema-key" title="{{ "schema-key-title"|t }}">{{ t.key }}</code>
+    </header>
+
+    {% if t.editable %}
+    <form class="schema-type-form" hx-post="/ui/schema/types/{{ t.key }}" hx-target="#schema-editor" hx-swap="outerHTML" hx-trigger="change">
+      <label>{{ "name"|t }} <input name="label" value="{{ t.label }}" autocomplete="off"></label>
+      <label>{{ "schema-plural"|t }} <input name="plural" value="{{ t.plural }}" autocomplete="off"></label>
+      <input type="hidden" name="present_body" value="1">
+      <label class="check"><input type="checkbox" name="body" value="1"{% if t.body %} checked{% endif %}> {{ "schema-has-text"|t }}</label>
+    </form>
+    <form class="schema-inline" hx-post="/ui/schema/types/{{ t.key }}" hx-target="#schema-editor" hx-swap="outerHTML">
+      {% if t.uses > 0 %}<span class="hint">{{ "schema-type-uses"|t1("n", t.uses) }}</span>{% endif %}
+      {% if t.deprecated %}
+      <p class="hint">{{ "schema-archived"|t }}</p>
+      <button class="btn-small" name="deprecated" value="0">{{ "schema-restore-type"|t }}</button>
+      {% else %}
+      <button class="btn-small" name="deprecated" value="1" title="{{ "schema-archive-type-title"|t }}">{{ "schema-archive-type"|t }}</button>
+      {% endif %}
+    </form>
+    {% else %}
+    <p class="hint">{{ "schema-type-locked"|t1("level", t.level) }}</p>
+    {% endif %}
+
+    <h4>{{ "schema-fields"|t }}</h4>
+    <ul class="schema-fields">
+      {% for f in t.fields %}
+      <li class="schema-field{% if f.deprecated %} deprecated{% endif %}" data-field="{{ f.key }}" data-kind="{{ f.kind }}"{% if !f.help.is_empty() %} title="{{ f.help }}"{% endif %}>
+        <div class="schema-field-row">
+          {% if f.editable %}
+          <form class="schema-inline schema-field-label" hx-post="/ui/schema/types/{{ t.key }}/fields/{{ f.key }}" hx-target="#schema-editor" hx-swap="outerHTML" hx-trigger="change">
+            <input name="label" value="{{ f.label }}" aria-label="{{ "schema-field-name"|t }}" autocomplete="off">
+          </form>
+          {% else %}
+          <span class="schema-field-name">{{ f.label }}</span>
+          {% endif %}
+          <span class="schema-kind">{{ f.kind_label }}{% if !f.detail.is_empty() %} ({{ f.detail }}){% endif %}</span>
+          {% if f.is_title %}<span class="schema-badge" title="{{ "schema-title-badge-title"|t }}">{{ "schema-title-badge"|t }}</span>{% endif %}
+          {% if !f.editable %}<span class="schema-badge" title="{{ "schema-field-locked-title"|t1("level", f.level) }}">🔒</span>{% endif %}
+          <code class="schema-key">{{ f.key }}</code>
+          <span class="schema-uses" title="{{ "schema-field-uses-title"|t }}">{{ "schema-items"|t1("n", f.uses) }}</span>
+          {% if f.editable %}
+          <form class="schema-inline schema-field-actions" hx-post="/ui/schema/types/{{ t.key }}/fields/{{ f.key }}" hx-target="#schema-editor" hx-swap="outerHTML">
+            <button class="icon-btn" name="move" value="-1" title="{{ "det-move-up"|t }}">↑</button>
+            <button class="icon-btn" name="move" value="1" title="{{ "det-move-down"|t }}">↓</button>
+            {% if let Some(w) = f.widen %}<button class="btn-small" name="widen" value="{{ w.0 }}" title="{{ "schema-widen-title"|t }}">→ {{ w.1 }}</button>{% endif %}
+            {% if !f.is_title %}
+            {% if f.deprecated %}<button class="btn-small" name="deprecated" value="0">{{ "schema-restore"|t }}</button>
+            {% else %}<button class="btn-small" name="deprecated" value="1" title="{{ "schema-archive-field-title"|t }}">{{ "schema-archive"|t }}</button>{% endif %}
+            {% endif %}
+          </form>
+          {% endif %}
+        </div>
+        {% if f.has_options %}
+        <ul class="schema-options">
+          {% for o in f.options %}
+          <li class="{% if o.2 %}deprecated{% endif %}">
+            {% if f.editable %}
+            <form class="schema-inline" hx-post="/ui/schema/types/{{ t.key }}/fields/{{ f.key }}" hx-target="#schema-editor" hx-swap="outerHTML" hx-trigger="change">
+              <input type="hidden" name="option" value="{{ o.0 }}">
+              <input name="option_label" value="{{ o.1 }}" aria-label="{{ "schema-option"|t }}" autocomplete="off">
+            </form>
+            <form class="schema-inline" hx-post="/ui/schema/types/{{ t.key }}/fields/{{ f.key }}" hx-target="#schema-editor" hx-swap="outerHTML">
+              <input type="hidden" name="option" value="{{ o.0 }}">
+              {% if o.2 %}<button class="icon-btn" name="option_deprecated" value="0" title="{{ "schema-restore-option"|t }}">↺</button>
+              {% else %}<button class="icon-btn" name="option_deprecated" value="1" title="{{ "schema-archive-option"|t }}">×</button>{% endif %}
+            </form>
+            {% else %}
+            <span>{{ o.1 }}</span>
+            {% endif %}
+          </li>
+          {% endfor %}
+          {% if f.editable %}
+          <li>
+            <form class="schema-inline" hx-post="/ui/schema/types/{{ t.key }}/fields/{{ f.key }}" hx-target="#schema-editor" hx-swap="outerHTML">
+              <input name="add_option" placeholder="{{ "schema-new-option"|t }}" aria-label="{{ "schema-new-option-label"|t }}" autocomplete="off" required>
+              <button class="btn-small">{{ "det-add"|t }}</button>
+            </form>
+          </li>
+          {% endif %}
+        </ul>
+        {% endif %}
+      </li>
+      {% endfor %}
+    </ul>
+
+    <h4>{{ "schema-add-field"|t }}</h4>
+    <form class="schema-add-field" hx-post="/ui/schema/types/{{ t.key }}/fields" hx-target="#schema-editor" hx-swap="outerHTML">
+      <label>{{ "name"|t }} <input name="label" required autocomplete="off" placeholder="{{ "schema-field-placeholder"|t }}"></label>
+      <label>{{ "schema-kind"|t }}
+        <select name="kind" class="schema-kind-select">
+          {% for k in kinds %}<option value="{{ k.0 }}">{{ k.1 }}</option>{% endfor %}
+        </select>
+      </label>
+      <label class="kind-number" hidden>{{ "schema-decimals"|t }} <input name="decimals" type="number" min="0" max="6" placeholder="{{ "schema-any"|t }}"></label>
+      <label class="kind-number" hidden>{{ "schema-unit"|t }} <input name="unit" placeholder="{{ "schema-unit-placeholder"|t }}" autocomplete="off"></label>
+      <label class="kind-options" hidden>{{ "schema-options"|t }} <textarea name="options" rows="4" placeholder="{{ "schema-options-placeholder"|t }}"></textarea></label>
+      <label>{{ "schema-help"|t }} <input name="help" autocomplete="off" placeholder="{{ "schema-help-placeholder"|t }}"></label>
+      <p class="dialog-error" role="alert" hidden></p>
+      <button class="btn-primary" type="submit">{{ "schema-add-field-submit"|t }}</button>
+    </form>
+
+    {% else if let Some(r) = rel_selected %}
+    <header class="schema-head">
+      <h3>{{ r.label }}</h3>
+      <span class="schema-level schema-level-{{ r.level }}">{% if r.level == "tuo" %}{{ "schema-rel-yours"|t }}{% else %}{{ "schema-level"|t1("level", r.level) }}{% endif %}</span>
+      <code class="schema-key" title="{{ "schema-key-title"|t }}">{{ r.key }}</code>
+    </header>
+    <dl class="schema-rel-summary">
+      <div><dt>{{ "schema-from"|t }}</dt><dd>{{ r.from }}</dd></div>
+      <div><dt>{{ "schema-to"|t }}</dt><dd>{{ r.to }}</dd></div>
+      {% if r.structural %}
+      <div><dt>{{ "schema-how"|t }}</dt><dd>{{ "schema-tree-how"|t }}</dd></div>
+      {% else %}
+      <div><dt>{{ "schema-how-many"|t }}</dt><dd>{{ "schema-card"|t1("card", r.card) }}{% if !r.symmetric %}; {{ "schema-inverse-card"|t1("card", r.inverse_card) }}{% endif %}</dd></div>
+      <div><dt>{{ "schema-other-side"|t }}</dt><dd>{% if r.symmetric %}{{ "schema-symmetric-same"|t }}{% else %}«{{ r.inverse_label }}»{% endif %}</dd></div>
+      {% endif %}
+      <div><dt>{{ "schema-links"|t }}</dt><dd>{{ r.uses }}{% if r.structural %} {{ "schema-all-tree"|t }}{% endif %}</dd></div>
+    </dl>
+    {% if r.editable %}
+    <form class="schema-type-form" hx-post="/ui/schema/relations/{{ r.key }}" hx-target="#schema-editor" hx-swap="outerHTML" hx-trigger="change">
+      <label>{{ "name"|t }} <input name="label" value="{{ r.label }}" autocomplete="off"></label>
+      {% if !r.symmetric %}<label>{{ "schema-seen-other-side"|t }} <input name="inverse_label" value="{{ r.inverse_label }}" autocomplete="off"></label>{% endif %}
+      <input type="hidden" name="present_ordered" value="1">
+      <label class="check"><input type="checkbox" name="ordered" value="1"{% if r.ordered %} checked{% endif %}> {{ "schema-ordered"|t }}</label>
+    </form>
+    <div class="schema-rel-actions">
+      {% if !r.add_from.is_empty() %}
+      <form class="schema-inline" hx-post="/ui/schema/relations/{{ r.key }}" hx-target="#schema-editor" hx-swap="outerHTML">
+        <label>{% if r.symmetric %}{{ "schema-add-type"|t }}{% else %}{{ "schema-add-from"|t }}{% endif %}
+          <select name="add_from">{% for t in r.add_from %}<option value="{{ t.0 }}">{{ t.1 }}</option>{% endfor %}</select>
+        </label>
+        <button class="btn-small">{{ "det-add"|t }}</button>
+      </form>
+      {% endif %}
+      {% if !r.add_to.is_empty() %}
+      <form class="schema-inline" hx-post="/ui/schema/relations/{{ r.key }}" hx-target="#schema-editor" hx-swap="outerHTML">
+        <label>{{ "schema-add-to"|t }}
+          <select name="add_to">{% for t in r.add_to %}<option value="{{ t.0 }}">{{ t.1 }}</option>{% endfor %}</select>
+        </label>
+        <button class="btn-small">{{ "det-add"|t }}</button>
+      </form>
+      {% endif %}
+      <form class="schema-inline" hx-post="/ui/schema/relations/{{ r.key }}" hx-target="#schema-editor" hx-swap="outerHTML">
+        {% if r.can_widen %}<button class="btn-small" name="widen" value="1" title="{{ "schema-widen-rel-title"|t }}">{{ "schema-widen-rel"|t }}</button>{% endif %}
+        {% if r.can_widen_inverse %}<button class="btn-small" name="widen_inverse" value="1" title="{{ "schema-widen-inverse-title"|t }}">{{ "schema-widen-inverse"|t }}</button>{% endif %}
+        {% if r.deprecated %}<button class="btn-small" name="deprecated" value="0">{{ "schema-restore-rel"|t }}</button>
+        {% else %}<button class="btn-small" name="deprecated" value="1" title="{{ "schema-archive-rel-title"|t }}">{{ "schema-archive-rel"|t }}</button>{% endif %}
+      </form>
+    </div>
+    <p class="hint">{{ "schema-rel-hint"|t }}</p>
+    {% else %}
+    <p class="hint">{{ "schema-rel-locked"|t1("level", r.level) }}</p>
+    {% endif %}
+    {% if !r.structural %}
+    <h4>{{ "schema-attributes"|t }}</h4>
+    {% if r.attributes.is_empty() %}<p class="hint">{{ "schema-no-attributes"|t }}</p>{% endif %}
+    <ul class="schema-fields schema-attributes">
+      {% for a in r.attributes %}
+      <li class="schema-field"><div class="schema-field-row"><span class="schema-field-name">{{ a.0 }}</span><span class="schema-kind">{{ a.1 }}{% if !a.2.is_empty() %} ({{ a.2 }}){% endif %}</span></div></li>
+      {% endfor %}
+    </ul>
+    {% if r.editable %}
+    <form class="schema-add-field schema-add-attribute" hx-post="/ui/schema/relations/{{ r.key }}" hx-target="#schema-editor" hx-swap="outerHTML">
+      <label>{{ "name"|t }} <input name="attr_label" required autocomplete="off" placeholder="{{ "schema-attr-placeholder"|t }}"></label>
+      <label>{{ "schema-kind"|t }}
+        <select name="kind" class="schema-kind-select">
+          {% for k in kinds %}{% if k.0 != "image" %}<option value="{{ k.0 }}">{{ k.1 }}</option>{% endif %}{% endfor %}
+        </select>
+      </label>
+      <label class="kind-number" hidden>{{ "schema-decimals"|t }} <input name="decimals" type="number" min="0" max="6" placeholder="{{ "schema-any"|t }}"></label>
+      <label class="kind-number" hidden>{{ "schema-unit"|t }} <input name="unit" autocomplete="off"></label>
+      <label class="kind-options" hidden>{{ "schema-options"|t }} <textarea name="options" rows="4" placeholder="{{ "schema-options-placeholder"|t }}"></textarea></label>
+      <button class="btn-primary" type="submit">{{ "schema-add-attr"|t }}</button>
+    </form>
+    {% endif %}
+    {% endif %}
+
+    {% else if let Some(p) = standard %}
+    <header class="schema-head">
+      <h3>{{ "schema-standard"|t }}</h3>
+      <span class="schema-level schema-level-standard">{% if let Some(v) = p.version %}{{ "schema-version"|t1("v", v) }}{% else %}{{ "schema-none"|t }}{% endif %}</span>
+    </header>
+    <p class="hint">{{ "schema-standard-hint"|t }}</p>
+    {% if !p.rejected.is_empty() %}
+    <div class="schema-warnings" role="alert">
+      <strong>{% if let Some(v) = p.file_version %}{{ "schema-rejected-v"|t1("v", v) }}{% else %}{{ "schema-rejected"|t }}{% endif %} {% if let Some(v) = p.version %}{{ "schema-in-use-v"|t1("v", v) }}{% else %}{{ "schema-in-use-core"|t }}{% endif %}</strong>
+      <ul>{% for r in p.rejected %}<li>{{ r }}</li>{% endfor %}</ul>
+    </div>
+    {% endif %}
+    {% if p.version.is_some() %}
+    <dl class="schema-rel-summary">
+      <div><dt>{{ "tab-types"|t }}</dt><dd>{{ p.types }}</dd></div>
+      <div><dt>{{ "schema-fields"|t }}</dt><dd>{{ p.fields }} {{ "schema-fields-incl"|t }}</dd></div>
+      <div><dt>{{ "det-relations"|t }}</dt><dd>{{ p.relations }}</dd></div>
+    </dl>
+    {% endif %}
+    <div class="schema-standard-actions">
+      <label class="btn-small schema-standard-upload">{{ "schema-upload"|t }}<input type="file" accept=".json,application/json" hidden></label>
+      {% if p.version.is_some() %}<a class="btn-small" href="/api/schema/standard/file" download="pacchetto.json">{{ "schema-download"|t }}</a>{% endif %}
+    </div>
+    <div class="schema-standard-errors schema-warnings" role="alert" hidden>
+      <strong>{{ "schema-upload-rejected"|t }}</strong>
+      <ul></ul>
+    </div>
+
+    {% else if new_relation %}
+    <h3>{{ "schema-new-rel"|t }}</h3>
+    <p class="hint">{{ "schema-new-rel-hint"|t }}</p>
+    <form class="schema-new-relation" hx-post="/ui/schema/relations" hx-target="#schema-editor" hx-swap="outerHTML">
+      <label>{{ "name"|t }} <input name="label" required autocomplete="off" placeholder="{{ "schema-rel-placeholder"|t }}"></label>
+      <label class="not-symmetric">{{ "schema-seen-other-side"|t }} <input name="inverse_label" autocomplete="off" placeholder="{{ "schema-inverse-placeholder"|t }}"></label>
+      <label class="check schema-symmetric-box"><input type="checkbox" name="symmetric" value="1" class="schema-symmetric"> {{ "schema-symmetric"|t }}</label>
+      <fieldset class="schema-types-pick">
+        <legend>{{ "schema-from-any"|t }}</legend>
+        {% for t in type_options %}<label class="check"><input type="checkbox" name="from" value="{{ t.0 }}"> {{ t.1 }}</label>{% endfor %}
+      </fieldset>
+      <fieldset class="schema-types-pick not-symmetric">
+        <legend>{{ "schema-to-any"|t }}</legend>
+        {% for t in type_options %}<label class="check"><input type="checkbox" name="to" value="{{ t.0 }}"> {{ t.1 }}</label>{% endfor %}
+      </fieldset>
+      <label>{{ "schema-each-links"|t }}
+        <select name="cardinality"><option value="many">{{ "web-molti"|t }}</option><option value="one">{{ "web-solo"|t }}</option></select>
+      </label>
+      <label class="not-symmetric">{{ "schema-each-linked"|t }}
+        <select name="inverse_cardinality"><option value="many">{{ "web-molti"|t }}</option><option value="one">{{ "web-solo"|t }}</option></select>
+      </label>
+      <label class="check"><input type="checkbox" name="ordered" value="1"> {{ "schema-ordered"|t }}</label>
+      <p class="dialog-error" role="alert" hidden></p>
+      <button class="btn-primary" type="submit">{{ "schema-create-rel"|t }}</button>
+    </form>
+
+    {% else %}
+    <h3>{{ "schema-new-type"|t }}</h3>
+    <p class="hint">{{ "schema-new-type-hint"|t }}</p>
+    <form class="schema-new-type" hx-post="/ui/schema/types" hx-target="#schema-editor" hx-swap="outerHTML">
+      <label>{{ "name"|t }} <input name="label" required autocomplete="off" placeholder="{{ "schema-type-placeholder"|t }}"></label>
+      <label>{{ "schema-plural"|t }} <input name="plural" autocomplete="off" placeholder="{{ "schema-plural-placeholder"|t }}"></label>
+      <label>{{ "schema-title-field"|t }} <input name="title_label" value="{{ "name"|t }}" autocomplete="off" title="{{ "schema-title-field-title"|t }}"></label>
+      <label class="check"><input type="checkbox" name="body" value="1" checked> {{ "schema-has-text"|t }}</label>
+      <p class="dialog-error" role="alert" hidden></p>
+      <button class="btn-primary" type="submit">{{ "schema-create-type"|t }}</button>
+    </form>
+    {% endif %}
+  </section>
+</div>

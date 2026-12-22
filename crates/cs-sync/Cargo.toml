@@ -1,0 +1,25 @@
+[package]
+name = "cs-sync"
+description = "Sincronizzazione: archivio del server (solo buste), versioni, cursore, tombstone, ruoli"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+cs-i18n.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+uuid.workspace = true
+blake3.workspace = true
+thiserror.workspace = true
+rusqlite.workspace = true
+tracing.workspace = true
+base64 = "0.23"
+tokio = { workspace = true }
+
+[dev-dependencies]
+tempfile.workspace = true
+
+[lints]
+workspace = true

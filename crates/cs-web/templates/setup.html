@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Scrivistorie — {{ "setup-title"|t }}{% endblock %}
+{% block body %}
+<button class="theme-toggle home-theme" data-theme-toggle title="{{ "theme-toggle-title"|t }}">☾</button>
+<main class="home setup">
+  <h1 class="brand-big">Scrivistorie</h1>
+  {% if can_switch %}
+  <p class="lead">{{ "setup-lead"|t_html }}</p>
+  <div id="folder-setup" data-suggested="{{ suggested }}"></div>
+  {% else %}
+  <p class="lead">{{ "setup-no-folder"|t_html }}</p>
+  {% endif %}
+  <p class="home-shutdown solo-computer"><button class="btn-small" data-action="shutdown" title="{{ "home-shutdown-title"|t }}">⏻ {{ "home-shutdown"|t }}</button></p>
+</main>
+{% endblock %}

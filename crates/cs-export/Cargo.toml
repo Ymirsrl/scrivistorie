@@ -1,0 +1,38 @@
+[package]
+name = "cs-export"
+description = "Esportazione di Scrivistorie: documento intermedio e formati di uscita"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+cs-i18n.workspace = true
+cs-model.workspace = true
+cs-schema.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+unicode-normalization.workspace = true
+# Archivi zip per DOCX ed EPUB (già nel progetto come dipendenze di Typst).
+crc32fast = "1"
+flate2 = { version = "1", default-features = false, features = ["rust_backend"] }
+typst = { version = "0.15.1", optional = true }
+typst-pdf = { version = "0.15.1", optional = true }
+typst-layout = { version = "0.15.1", optional = true }
+typst-kit = { version = "0.15.1", optional = true, features = ["embedded-fonts", "scan-fonts"] }
+# Anteprima dei modelli: pagine in SVG (già una dipendenza di Typst).
+typst-svg = { version = "0.15.1", optional = true }
+# Conversione in PNG delle immagini che DOCX e LaTeX non accettano (già dipendenze di Typst).
+image = { version = "0.25", optional = true, default-features = false, features = ["png", "jpeg", "gif", "webp"] }
+resvg = { version = "0.47", optional = true, default-features = false }
+
+[features]
+# Compilazione in PDF con la libreria Typst incorporata (dipendenza pesante).
+pdf = ["dep:typst", "dep:typst-pdf", "dep:typst-layout", "dep:typst-svg", "dep:typst-kit", "dep:image", "dep:resvg"]
+
+[dev-dependencies]
+tempfile.workspace = true
+pulldown-cmark = { version = "0.13", default-features = false, features = ["html"] }
+
+[lints]
+workspace = true

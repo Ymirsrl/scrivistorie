@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}Scrivistorie — {{ "profile-title"|t }}{% endblock %}
+{% block meta %}<meta name="cs-mode" content="server">{% endblock %}
+{% block body %}
+<button class="theme-toggle home-theme" data-theme-toggle title="{{ "theme-toggle-title"|t }}">☾</button>
+<main class="profile-page">
+  <p class="profile-back"><a href="/">← {{ "menu-spaces"|t }}</a></p>
+  <h1 class="brand-big">{{ "menu-account-short"|t }}</h1>
+  <div id="profilo" class="dialog people-dialog profile-card"><p class="meta">{{ "loading"|t }}</p></div>
+</main>
+{% endblock %}

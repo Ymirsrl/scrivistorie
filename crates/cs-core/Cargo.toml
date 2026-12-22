@@ -1,0 +1,29 @@
+[package]
+name = "cs-core"
+description = "Servizio applicativo di Scrivistorie: operazioni, permessi, coordinamento di file e cache, eventi"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+cs-i18n.workspace = true
+cs-model.workspace = true
+cs-schema.workspace = true
+cs-store.workspace = true
+cs-index.workspace = true
+cs-crypto.workspace = true
+base64 = "0.23"
+# Il giorno nel fuso orario del computer (revisione «del giorno» della cronologia).
+jiff = "1"
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+tokio = { workspace = true, features = ["sync"] }
+tracing.workspace = true
+
+[dev-dependencies]
+tempfile.workspace = true
+
+[lints]
+workspace = true

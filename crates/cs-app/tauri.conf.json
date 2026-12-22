@@ -1,0 +1,63 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "Scrivistorie",
+  "version": "0.1.0",
+  "identifier": "eu.scrivistorie.Scrivistorie",
+  "build": {
+    "frontendDist": "finestra"
+  },
+  "app": {
+    "windows": [],
+    "withGlobalTauri": false,
+    "security": {
+      "csp": null
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": [
+      "deb",
+      "rpm",
+      "appimage"
+    ],
+    "category": "Productivity",
+    "shortDescription": "App di scrittura",
+    "longDescription": "Scrivistorie: romanzi, racconti e appunti, con schede, relazioni, calendari della storia, esportazione e sincronizzazione cifrata.",
+    "icon": [
+      "icons/32x32.png",
+      "icons/128x128.png",
+      "icons/128x128@2x.png",
+      "icons/icon.icns",
+      "icons/icon.ico"
+    ],
+    "linux": {
+      "deb": {
+        "desktopTemplate": "pacchetti/scrivistorie.desktop",
+        "files": {
+          "/usr/share/mime/packages/scrivistorie.xml": "pacchetti/scrivistorie-mime.xml"
+        },
+        "postInstallScript": "pacchetti/postinst.sh",
+        "postRemoveScript": "pacchetti/postrm.sh"
+      },
+      "rpm": {
+        "desktopTemplate": "pacchetti/scrivistorie.desktop",
+        "files": {
+          "/usr/share/mime/packages/scrivistorie.xml": "pacchetti/scrivistorie-mime.xml"
+        },
+        "postInstallScript": "pacchetti/postinst.sh",
+        "postRemoveScript": "pacchetti/postrm.sh"
+      }
+    },
+    "fileAssociations": [
+      {
+        "ext": [
+          "scst"
+        ],
+        "name": "Pacchetto Scrivistorie",
+        "description": "Elementi o spazi esportati da Scrivistorie",
+        "role": "Editor",
+        "mimeType": "application/x-scrivistorie-pacchetto"
+      }
+    ]
+  }
+}

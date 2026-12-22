@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}Scrivistorie — {{ "home-title"|t }}{% endblock %}
+{% block body %}
+<button class="theme-toggle home-theme" data-theme-toggle title="{{ "theme-toggle-title"|t }}">☾</button>
+<main class="home">
+  <h1 class="brand-big">Scrivistorie</h1>
+  <p class="lead">{{ "home-lead"|t }}</p>
+  <p class="home-folder solo-computer"><span title="{{ folder.0 }}">📁 {{ "home-folder"|t }} <strong>{{ folder.1 }}</strong> <span class="meta">{{ folder.0 }}</span></span>{% if can_switch %} <button class="btn-small" data-action="folders">{{ "home-change"|t }}</button>{% endif %}</p>
+  {% if spaces.is_empty() %}
+  <p class="empty">{{ "home-no-spaces"|t }}</p>
+  {% else %}
+  <ul class="space-list">
+    {% for s in spaces %}
+    <li>{% if s.sealed == "locked" %}<a href="/s/{{ s.meta.id }}" data-locked-space="{{ s.meta.id }}" title="{{ "nav-locked-title"|t }}">🔒 {{ s.meta.name }}</a>{% else %}<a href="/s/{{ s.meta.id }}">{% if s.sealed == "open" %}🔓 {% endif %}{{ s.meta.name }}{% if s.sync == "in_corso" %}<span class="space-syncing" role="status" title="{{ s.sync_note }}"><span class="spinner" aria-hidden="true"></span> {{ "space-syncing"|t }}</span>{% endif %}</a>{% endif %}</li>
+    {% endfor %}
+  </ul>
+  {% endif %}
+  {% if let Some((tid, n)) = trash %}
+  <p class="home-trash"><a href="/s/{{ tid }}">{{ "home-trash"|t }}</a> <span class="meta">{{ "home-trash-note"|t1("n", n) }}</span></p>
+  {% endif %}
+  <form class="new-space" hx-post="/ui/spaces" hx-swap="none">
+    <label for="space-name">{{ "new-space-title"|t }}</label>
+    <div class="row">
+      <input id="space-name" name="name" required placeholder="{{ "home-new-space-placeholder"|t }}" autocomplete="off">
+      <button class="btn-primary" type="submit">{{ "create"|t }}</button>
+    </div>
+    <label class="check new-space-sealed"><input type="checkbox" name="cifrato"> {{ "new-space-encrypted"|t }} <span class="meta">{{ "new-space-encrypted-note"|t }}</span></label>
+    <p class="dialog-error" role="alert" hidden></p>
+  </form>
+  <p class="home-sync"><button class="btn-small" data-action="sync">{{ "home-sync"|t }}</button> <span class="meta">{{ "home-sync-note"|t }}</span></p>
+  <p class="home-shutdown solo-computer"><button class="btn-small" data-action="shutdown" title="{{ "home-shutdown-title"|t }}">⏻ {{ "home-shutdown"|t }}</button></p>
+</main>
+{% endblock %}

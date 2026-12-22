@@ -1,0 +1,30 @@
+{% extends "plain.html" %}
+{% block title %}Scrivistorie — {{ "link-title"|t }}{% endblock %}
+{% block body %}
+<h2 class="auth-title">{{ "link-heading"|t }}</h2>
+{% if !error.is_empty() %}<p class="auth-error" role="alert">{{ error }}</p>{% endif %}
+{% if device.is_empty() %}
+<p class="lead">{{ "link-lead"|t_html }}</p>
+<form method="get" action="/collega" class="auth-form">
+  <label>{{ "link-code"|t }} <input name="codice" value="{{ code }}" autocomplete="off" autocapitalize="characters" placeholder="ABCD-1234" required autofocus></label>
+  <button class="btn-primary" type="submit">{{ "link-next"|t }}</button>
+</form>
+{% else %}
+<p class="lead">{{ "link-confirm-1"|t }} <strong>{{ device }}</strong> {{ "link-confirm-2"|t }} <strong>{{ username }}</strong>?</p>
+<form method="post" action="/logout" class="link-switch">
+  <input type="hidden" name="next" value="/collega?codice={{ code }}">
+  <p class="auth-note">{{ "link-not-you"|t1("user", username) }} <button type="submit" class="link-button">{{ "link-other-account"|t }}</button></p>
+</form>
+<p>{{ "link-check-code"|t }}</p>
+<p class="link-code">{{ code }}</p>
+<p class="auth-note">{{ "link-note"|t }}</p>
+<form method="post" action="/collega" class="auth-form">
+  <input type="hidden" name="codice" value="{{ code }}">
+  <div class="dialog-buttons">
+    <button type="submit" name="scelta" value="no">{{ "link-refuse"|t }}</button>
+    <button class="btn-primary" type="submit" name="scelta" value="si">{{ "link-accept"|t }}</button>
+  </div>
+</form>
+{% endif %}
+<p class="auth-note"><a href="/profilo">{{ "link-profile"|t }}</a></p>
+{% endblock %}

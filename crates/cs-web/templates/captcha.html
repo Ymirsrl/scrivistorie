@@ -1,0 +1,8 @@
+{# La verifica automatica di un modulo pubblico (captcha.rs): la prova di lavoro, e il riquadro del servizio esterno se c'è. #}
+{% if captcha.attivo %}
+<input type="hidden" name="captcha" value="">
+<div class="captcha" data-captcha="{{ captcha.sfida }}"><span class="captcha-stato" aria-live="polite">{{ "captcha-js"|t }}</span></div>
+{% if !captcha.chiave_sito.is_empty() %}<div class="{{ captcha.classe }}" data-sitekey="{{ captcha.chiave_sito }}"></div>
+<script src="{{ captcha.script }}" async defer></script>{% endif %}
+<script src="/static/captcha.js" defer></script>
+{% endif %}

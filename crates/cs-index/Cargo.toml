@@ -1,0 +1,24 @@
+[package]
+name = "cs-index"
+description = "Cache SQLite di Scrivistorie: albero, backlink, relazioni inverse, ricerca full-text"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+cs-i18n.workspace = true
+cs-model.workspace = true
+cs-store.workspace = true
+rusqlite.workspace = true
+uuid.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+
+[dev-dependencies]
+tempfile.workspace = true
+cs-crypto.workspace = true
+
+[lints]
+workspace = true

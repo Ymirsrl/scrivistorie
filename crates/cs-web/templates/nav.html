@@ -1,0 +1,28 @@
+{% if spaces.is_empty() %}
+<p class="empty">{{ "nav-no-spaces"|t }}</p>
+{% endif %}
+<ul class="spaces" aria-label="{{ "menu-spaces"|t }}">
+  {% for sp in spaces %}
+  {% let s = sp.meta %}
+  {% if s.kind.is_normal() %}
+  <li class="space{% if !sp.sealed.is_empty() %} space-sealed{% endif %}" data-space-node="{{ s.id }}" data-role="{{ sp.role }}"{% if sp.no_export %} data-no-export{% endif %}{% if sp.can_share %} data-can-share{% endif %}{% if !sp.sealed.is_empty() %} data-sealed-space="{{ s.id }}"{% endif %}>
+    <div class="space-row" data-toggle-space="{{ s.id }}" data-drop-space="{{ s.id }}" data-sealed="{{ sp.sealed }}" title="{% if sp.sealed == "locked" %}{{ "nav-locked-title"|t }}{% else %}{{ "nav-toggle-title"|t }}{% endif %}">
+      <span class="space-twisty">▸</span>
+      {% if sp.sealed == "locked" %}<span class="space-lock" aria-label="{{ "nav-locked"|t }}">🔒</span>{% else if sp.sealed == "open" %}<span class="space-lock" aria-label="{{ "nav-unlocked"|t }}" title="{{ "nav-unlocked-title"|t }}">🔓</span>{% endif %}
+      <span class="space-name" title="{{ s.name }}">{{ s.name }}</span>
+      {% if !sp.sync.is_empty() %}<span class="space-sync" data-sync="{{ sp.sync }}" title="{{ sp.sync_note }}">{% if sp.sync == "ok" %}☁{% else if sp.sync == "in_corso" %}<span class="spinner" aria-hidden="true"></span>{% else %}⚠{% endif %}</span>{% endif %}
+      {% if sp.sealed != "locked" %}<button class="add-child" data-action="new-object" data-space="{{ s.id }}" data-parent-title="{{ s.name }}" title="{{ "nav-new-in-space"|t }}">+</button>{% endif %}
+      <button class="row-menu" data-row-menu title="{{ "tree-more-actions"|t }}" aria-label="{{ "nav-more-actions-space"|t }}" aria-haspopup="menu">⋮</button>
+    </div>
+    {% if sp.sync == "in_corso" %}<p class="space-syncing" role="status" title="{{ sp.sync_note }}">{{ "space-syncing"|t }}</p>{% endif %}
+  {% else %}
+  <li class="space space-trash" data-space-node="{{ s.id }}" data-trash-space="{{ s.id }}" data-role="{{ sp.role }}">
+    <div class="space-row" data-toggle-space="{{ s.id }}" title="{{ "nav-trash-title"|t }}">
+      <span class="space-twisty">▸</span>
+      <span class="space-name">🗑 {{ s.name }}</span>
+    </div>
+  {% endif %}
+    <div class="tree-root" data-space-tree="{{ s.id }}" hidden></div>
+  </li>
+  {% endfor %}
+</ul>

@@ -1,0 +1,29 @@
+[package]
+name = "cs-i18n"
+description = "Le traduzioni dell'interfaccia di Scrivistorie (Fluent): i testi di locales/, la lingua della richiesta, tr!"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+fluent-bundle = "0.16"
+unic-langid = "0.9"
+fluent-syntax = "0.12"
+serde.workspace = true
+serde_json.workspace = true
+base64 = "0.23"
+toml = "1"
+flate2 = { version = "1", default-features = false, features = ["rust_backend"] }
+zip = { version = "8.6", default-features = false, features = ["deflate-flate2"] }
+ed25519-dalek = { version = "3.0.0", default-features = false, features = ["alloc"] }
+sha2 = "0.11"
+tokio = { workspace = true, features = ["rt"] }
+tracing.workspace = true
+
+[dev-dependencies]
+tempfile.workspace = true
+tokio = { workspace = true, features = ["rt", "macros"] }
+
+[lints]
+workspace = true

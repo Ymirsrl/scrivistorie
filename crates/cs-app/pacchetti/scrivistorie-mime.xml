@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- I pacchetti di Scrivistorie (elementi o spazi interi esportati): `*.scst`, e
+     `*.scrivistorie.json` come prima del 23 novembre 2026 (il glob più lungo vince su quello
+     dei file JSON). Il contenuto è JSON. -->
+<mime-info xmlns="http://www.freedesktop.org/standards/shared-mime-info">
+  <mime-type type="application/x-scrivistorie-pacchetto">
+    <comment>Pacchetto Scrivistorie</comment>
+    <comment xml:lang="it">Pacchetto Scrivistorie</comment>
+    <sub-class-of type="application/json"/>
+    <generic-icon name="text-x-generic"/>
+    <glob pattern="*.scst"/>
+    <glob pattern="*.scrivistorie.json" weight="80"/>
+  </mime-type>
+</mime-info>

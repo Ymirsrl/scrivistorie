@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Scrivistorie nei negozi di applicazioni (GNOME Software, Discover, Flathub). -->
+<component type="desktop-application">
+  <id>eu.scrivistorie.Scrivistorie</id>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>MIT OR Apache-2.0</project_license>
+  <name>Scrivistorie</name>
+  <summary>App di scrittura per romanzi e racconti</summary>
+  <summary xml:lang="en">Writing app for novels and short stories</summary>
+  <description>
+    <p>
+      Scrivistorie: romanzi, racconti e appunti, con schede, relazioni, calendari della
+      storia, esportazione e sincronizzazione cifrata.
+    </p>
+    <p xml:lang="en">
+      Scrivistorie: novels, short stories and notes, with cards, relationships, story
+      calendars, export and end-to-end encrypted synchronization.
+    </p>
+  </description>
+  <launchable type="desktop-id">eu.scrivistorie.Scrivistorie.desktop</launchable>
+  <url type="homepage">https://scrivistorie.eu</url>
+  <developer id="eu.scrivistorie">
+    <name>Scrivistorie</name>
+  </developer>
+  <categories>
+    <category>Office</category>
+    <category>WordProcessor</category>
+  </categories>
+  <provides>
+    <binary>scrivistorie-app</binary>
+    <mediatype>application/x-scrivistorie-pacchetto</mediatype>
+  </provides>
+  <content_rating type="oars-1.1"/>
+  <releases>
+    <release version="0.1.0" date="2026-12-20"/>
+  </releases>
+</component>

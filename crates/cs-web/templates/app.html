@@ -1,0 +1,352 @@
+{% extends "base.html" %}
+{% block title %}{{ space.name }} — Scrivistorie{% endblock %}
+{% block body %}
+<div id="app" data-space="{{ space.id }}" data-spaces="{{ spaces }}"{% if locked %} data-locked="1"{% endif %}>
+  <header class="menubar">
+    <button class="drawer-button" data-action="toggle-left" title="{{ "menu-toggle-left"|t }}" aria-label="{{ "menu-toggle-left"|t }}">☰</button>
+    <div class="menu menu-brand">
+      <button class="menu-button brand" aria-haspopup="menu">Scrivistorie</button>
+      <div class="menu-items">
+        <a href="/">{{ "menu-home"|t }}</a>
+        <button data-action="folders" class="solo-computer">{{ "menu-folders"|t }}</button>
+        <button data-action="schema">{{ "menu-schema"|t }}</button>
+        <hr>
+        <button data-action="sync">{{ "menu-sync"|t }}</button>
+        <button data-action="sync-search" title="{{ "menu-sync-search-title"|t }}">{{ "menu-sync-search"|t }}</button>
+        <button data-action="keyring">{{ "menu-keyring"|t }}</button>
+        <button data-action="lock-all">{{ "menu-lock-all"|t }}</button>
+        <hr class="solo-computer">
+        <button data-action="shutdown" class="solo-computer">{{ "menu-shutdown"|t }}</button>
+      </div>
+    </div>
+    <button class="folder-badge solo-computer" data-action="folders" title="{{ "folder-badge-title"|t1("path", folder.0) }}">📁 {{ folder.1 }}</button>
+    <nav class="menus">
+      <div class="menu">
+        <button class="menu-button">{{ "menu-file"|t }}</button>
+        <div class="menu-items">
+          <button data-action="new-object">{{ "menu-new-object"|t }}</button>
+          <button data-action="new-space">{{ "menu-new-space"|t }}</button>
+          <button data-action="schema">{{ "menu-schema"|t }}</button>
+          <hr class="solo-computer">
+          <button data-action="folders" class="solo-computer">{{ "menu-folders"|t }}</button>
+          <hr>
+          <button data-action="import">{{ "menu-import-markdown"|t }}</button>
+          <button data-action="import-package" title="{{ "menu-import-package-title"|t }}">{{ "menu-import-package"|t }}</button>
+          <button data-action="export">{{ "menu-export"|t }}</button>
+          <button data-action="git" class="solo-computer" title="{{ "menu-git-title"|t }}">{{ "menu-git"|t }}</button>
+          <button data-action="templates" title="{{ "menu-templates-title"|t }}">{{ "menu-templates"|t }}</button>
+          <hr>
+          <button data-action="save-version">{{ "menu-save-version"|t }}</button>
+          <button data-action="history">{{ "menu-history"|t }}</button>
+        </div>
+      </div>
+      <div class="menu">
+        <button class="menu-button">{{ "menu-edit"|t }}</button>
+        <div class="menu-items">
+          <button data-action="undo">{{ "menu-undo"|t }} <kbd>Ctrl Z</kbd></button>
+          <button data-action="redo">{{ "menu-redo"|t }} <kbd>Ctrl Y</kbd></button>
+          <button data-action="find">{{ "menu-find"|t }} <kbd>Ctrl F</kbd></button>
+          <button data-action="replace">{{ "menu-replace"|t }} <kbd>Ctrl H</kbd></button>
+        </div>
+      </div>
+      <div class="menu">
+        <button class="menu-button">{{ "menu-view"|t }}</button>
+        <div class="menu-items">
+          <button data-action="toggle-left">{{ "menu-toggle-left"|t }}</button>
+          <button data-action="toggle-right">{{ "menu-toggle-right"|t }}</button>
+          <button data-action="split-right" class="solo-computer">{{ "menu-split-right"|t }} <kbd>Ctrl \</kbd></button>
+          <button data-action="split-down" class="solo-computer">{{ "menu-split-down"|t }}</button>
+          <button data-action="graph">{{ "menu-graph"|t }}</button>
+          <button data-action="graph-space">{{ "menu-graph-space"|t }}</button>
+          <button data-action="timeline" title="{{ "menu-timeline-title"|t }}">{{ "menu-timeline"|t }}</button>
+          <button data-action="cartella" title="{{ "menu-cartella-title"|t }}">{{ "menu-cartella"|t }}</button>
+          <button data-action="toggle-authors" class="menu-check" title="{{ "menu-authors-title"|t }}">{{ "menu-authors"|t }}</button>
+          <button data-action="toggle-spell" class="menu-check" title="{{ "menu-spell-title"|t }}">{{ "menu-spell"|t }}</button>
+          <button data-action="dictionaries">{{ "menu-dictionaries"|t }}</button>
+          <hr>
+          <button role="menuitemradio" data-width-set="stretta">{{ "menu-width-narrow"|t }}</button>
+          <button role="menuitemradio" data-width-set="media">{{ "menu-width-medium"|t }}</button>
+          <button role="menuitemradio" data-width-set="piena">{{ "menu-width-full"|t }}</button>
+          <hr>
+          <button role="menuitemradio" data-theme-set="auto">{{ "menu-theme-auto"|t }}</button>
+          <button role="menuitemradio" data-theme-set="light">{{ "menu-theme-light"|t }}</button>
+          <button role="menuitemradio" data-theme-set="dark">{{ "menu-theme-dark"|t }}</button>
+          <hr>
+          <span class="menu-label">{{ "lang-ui"|t }}</span>
+          {% for l in lingue %}
+          <button role="menuitemradio" data-ui-lang="{{ l.tag }}" lang="{{ l.tag }}" dir="{{ crate::i18n::dir_attr(l.tag) }}">{{ l.nome }}{% if crate::ui::non_ufficiale(l) %} <span lang="{{ ""|ui_lang }}">{{ "lang-unofficial"|t }}</span>{% endif %}</button>
+          {% endfor %}
+          <button data-action="languages">{{ "menu-languages"|t }}</button>
+        </div>
+      </div>
+      <div class="menu" id="ai-menu" hidden>
+        <button class="menu-button">AI</button>
+        <div class="menu-items">
+          <button data-action="ai-new" title="{{ "menu-ai-new-title"|t }}">{{ "menu-ai-new"|t }}</button>
+          <button data-action="ai-list">{{ "menu-ai-list"|t }}</button>
+          <button data-action="ai-istruzioni" title="{{ "menu-ai-instructions-title"|t }}">{{ "menu-ai-instructions"|t }}</button>
+          <hr>
+          <button data-action="ai-consumi" title="{{ "menu-ai-usage-title"|t }}">{{ "menu-ai-usage"|t }}</button>
+          <button data-action="ai-settings">{{ "menu-ai-settings"|t }}</button>
+        </div>
+      </div>
+      <div class="menu">
+        <button class="menu-button">{{ "menu-categories"|t }}</button>
+        <div class="menu-items">
+          <button data-action="categories" title="{{ "menu-categories-manage-title"|t }}">{{ "menu-categories-manage"|t }}</button>
+          <button data-action="browse-categories">{{ "menu-categories-browse"|t }}</button>
+        </div>
+      </div>
+      <div class="menu">
+        <button class="menu-button">{{ "menu-spaces"|t }}</button>
+        <div class="menu-items">
+          <button data-action="new-space">{{ "menu-new-space"|t }}</button>
+          <button data-action="import">{{ "menu-import-markdown"|t }}</button>
+          <button data-action="import-package" title="{{ "menu-import-package-title"|t }}">{{ "menu-import-package"|t }}</button>
+          <a href="/">{{ "menu-spaces-list"|t }}</a>
+        </div>
+      </div>
+    </nav>
+    <button class="search-box" data-action="search">{{ "menu-search"|t }} <kbd>Ctrl K</kbd></button>
+    <button class="theme-toggle" data-theme-toggle title="{{ "theme-toggle-title"|t }}">☾</button>
+    <button class="drawer-button" data-action="toggle-right" title="{{ "menu-toggle-right"|t }}" aria-label="{{ "menu-toggle-right"|t }}">ⓘ</button>
+    <span class="user" title="{{ "user-title"|t }}">{{ user }}</span>
+  </header>
+
+  <main class="columns">
+    <aside id="left" class="col-left">
+      <div class="view-tabs" role="tablist">
+        <button class="active" data-view="tree" role="tab">{{ "tab-tree"|t }}</button>
+        <button data-view="types" role="tab">{{ "tab-types"|t }}</button>
+        <button data-view="search" role="tab">{{ "tab-search"|t }}</button>
+        <button data-view="categories" role="tab">{{ "menu-categories"|t }}</button>
+      </div>
+      <section class="view" data-view="tree">
+        <div id="nav" hx-get="/ui/nav" hx-trigger="load, cs:reload-nav from:body"></div>
+        <button class="btn-small new-space-button" data-action="new-space">{{ "new-space-button"|t }}</button>
+      </section>
+      <section class="view" data-view="types" hidden>
+        <div id="types" hx-get="/ui/types" hx-trigger="cs:load-types from:body"></div>
+      </section>
+      <section class="view" data-view="search" hidden>
+        <input id="search-input" class="search-input" type="search" name="q" placeholder="{{ "search-placeholder"|t }}"
+               autocomplete="off" hx-get="/ui/search" hx-trigger="input changed delay:250ms, search"
+               hx-target="#search-results">
+        <div id="search-results"></div>
+      </section>
+      <section class="view" data-view="categories" hidden>
+        <div id="categories" hx-get="/ui/categorie" hx-trigger="cs:load-categories from:body"></div>
+        <div id="cat-results"></div>
+      </section>
+    </aside>
+
+    <section id="editors" class="col-center">
+      <div class="empty-state">
+        <p>{{ "empty-open"|t }}</p>
+        <p class="hint">{{ "empty-link-hint"|t_html }}</p>
+      </div>
+    </section>
+
+    <aside id="details" class="col-right">
+      <div class="empty-state">{{ "details-empty"|t }}</div>
+    </aside>
+  </main>
+
+  <dialog id="schema-dialog" class="dialog dialog-wide" aria-label="{{ "schema-title"|t }}">
+    <div class="dialog-title-row">
+      <h2>{{ "schema-title"|t }}</h2>
+      <button type="button" class="icon-btn" onclick="this.closest('dialog').close()" aria-label="{{ "close"|t }}">✕</button>
+    </div>
+    <div id="schema-editor"></div>
+  </dialog>
+  <script type="application/json" id="schema-info">{{ schema_info|safe }}</script>
+  <dialog id="new-object-dialog" class="dialog">
+    <form id="new-object-form">
+      <h2>{{ "new-object-title"|t }}</h2>
+      <input type="hidden" name="space" value="">
+      <input type="hidden" name="parent" value="">
+      <p class="dialog-parent">{{ "inside"|t }} <strong></strong></p>
+      <label>{{ "type"|t }}
+        <select name="type">
+          {% for t in types %}
+          <option value="{{ t.0 }}">{{ t.1 }}</option>
+          {% endfor %}
+          <option value="">{{ "other-type"|t }}</option>
+        </select>
+      </label>
+      <label class="custom-type" hidden>{{ "type-name"|t }}
+        <input name="custom_type" autocomplete="off" placeholder="{{ "type-name-placeholder"|t }}">
+      </label>
+      <label>{{ "title"|t }}
+        <input name="title" required autocomplete="off">
+      </label>
+      <p class="dialog-error" role="alert" hidden></p>
+      <div class="dialog-buttons">
+        <button type="button" value="cancel" onclick="this.closest('dialog').close()">{{ "cancel"|t }}</button>
+        <button class="btn-primary" type="submit">{{ "create"|t }}</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="export-dialog" class="dialog">
+    <form id="export-form">
+      <h2>{{ "export-title"|t }}</h2>
+      <input type="hidden" name="space" value="">
+      <input type="hidden" name="id" value="">
+      <input type="hidden" name="rev" value="">
+      <p class="dialog-parent">{{ "export-item"|t }} <strong></strong></p>
+      <fieldset>
+        <legend>{{ "export-what"|t }}</legend>
+        <label class="check"><input type="radio" name="scope" value="tree" checked> {{ "export-scope-tree"|t }}</label>
+        <label class="check"><input type="radio" name="scope" value="single"> {{ "export-scope-single"|t }}</label>
+      </fieldset>
+      <fieldset class="export-tree-only">
+        <legend>{{ "export-with-children"|t }}</legend>
+        <label class="check"><input type="checkbox" name="toc" checked> {{ "export-toc"|t }}</label>
+        <label class="check"><input type="radio" name="split" value="0" checked> {{ "export-one-file"|t }}</label>
+        <label class="check"><input type="radio" name="split" value="1"> {{ "export-split"|t }}</label>
+        <p class="hint">{{ "export-split-hint"|t }}</p>
+      </fieldset>
+      <label>{{ "export-format"|t }}
+        <select name="format">
+          <option value="pdf">PDF (.pdf)</option>
+          <option value="docx">{{ "export-fmt-docx"|t }}</option>
+          <option value="odt">{{ "export-fmt-odt"|t }}</option>
+          <option value="epub">{{ "export-fmt-epub"|t }}</option>
+          <option value="html">{{ "export-fmt-html"|t }}</option>
+          <option value="md">Markdown (.md)</option>
+          <option value="tex">{{ "export-fmt-tex"|t }}</option>
+          <option value="typ">{{ "export-fmt-typ"|t }}</option>
+          <option value="scrivistorie">{{ "export-fmt-scst"|t }}</option>
+        </select>
+      </label>
+      <p class="hint export-package-note" hidden>{{ "export-package-note"|t_html }}</p>
+      <div class="export-template" hidden>
+        <div class="export-template-row">
+          <label>{{ "export-template"|t }}
+            <select name="template"></select>
+          </label>
+          <button type="button" class="btn-small" data-action="templates" title="{{ "export-templates-title"|t }}">{{ "export-templates"|t }}</button>
+        </div>
+        <p class="hint template-description"></p>
+      </div>
+      <fieldset class="export-titles export-contents">
+        <legend>{{ "export-contents"|t }}</legend>
+        <div class="export-content-list"></div>
+        <p class="hint">{{ "export-contents-hint"|t }}</p>
+      </fieldset>
+      <fieldset class="export-titles export-titles-print">
+        <legend>{{ "export-titles"|t }}</legend>
+        <div class="export-title-list"></div>
+        <p class="hint export-title-note">{{ "export-titles-hint"|t }}</p>
+      </fieldset>
+      <label class="check export-md-only"><input type="checkbox" name="metadata"> {{ "export-metadata"|t }}</label>
+      <p class="dialog-error" role="alert" hidden></p>
+      <div class="dialog-buttons">
+        <button type="button" onclick="this.closest('dialog').close()">{{ "cancel"|t }}</button>
+        <button class="btn-primary" type="submit">{{ "export-title"|t }}</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="import-dialog" class="dialog dialog-wide">
+    <form id="import-form">
+      <h2>{{ "import-title"|t }}</h2>
+      <section class="import-pick">
+        <p class="hint">{{ "import-hint"|t_html }}</p>
+        <div class="import-buttons">
+          <label class="btn-file">{{ "import-pick-folder"|t }}<input type="file" name="folder" webkitdirectory multiple hidden></label>
+          <label class="btn-file">{{ "import-pick-files"|t }}<input type="file" name="files" accept=".md,.markdown,text/markdown" multiple hidden></label>
+        </div>
+        <p class="import-status hint" aria-live="polite"></p>
+      </section>
+      <section class="import-plan" hidden>
+        <p class="import-summary"></p>
+        <div class="import-tree" role="tree"></div>
+        <p class="hint">{{ "import-untick"|t }}</p>
+        <fieldset class="import-types">
+          <legend>{{ "tab-types"|t }}</legend>
+          <label>{{ "import-folders"|t }}
+            <select name="folder_type">{% for t in types %}<option value="{{ t.0 }}"{% if t.0 == "progetto" %} selected{% endif %}>{{ t.1 }}</option>{% endfor %}</select>
+          </label>
+          <label>{{ "menu-file"|t }}
+            <select name="file_type">{% for t in types %}<option value="{{ t.0 }}"{% if t.0 == "appunto" %} selected{% endif %}>{{ t.1 }}</option>{% endfor %}</select>
+          </label>
+        </fieldset>
+        <fieldset class="import-split">
+          <legend>{{ "import-split"|t }}</legend>
+          <label>{{ "import-split-at"|t }}
+            <select name="dividi"><option value="" selected>{{ "import-split-no"|t }}</option>{% for l in 1..=6 %}<option value="titolo:{{ l }}">{{ "import-split-heading"|t1("n", l) }}</option>{% endfor %}<option value="scena">{{ "import-split-scene"|t }}</option></select>
+          </label>
+          <label>{{ "import-split-type"|t }}
+            <select name="tipo_pezzi"><option value="" selected>{{ "import-split-type-auto"|t }}</option>{% for t in types %}<option value="{{ t.0 }}">{{ t.1 }}</option>{% endfor %}</select>
+          </label>
+          <p class="hint">{{ "import-split-hint"|t }}</p>
+        </fieldset>
+        <fieldset class="import-fields" hidden>
+          <legend>{{ "import-fields"|t }}</legend>
+          <div class="import-field-list"></div>
+          <p class="hint">{{ "import-fields-hint"|t }}</p>
+        </fieldset>
+        <fieldset>
+          <legend>{{ "import-where"|t }}</legend>
+          <label class="check"><input type="radio" name="target" value="new_space" checked> {{ "import-new-space"|t }}</label>
+          <label class="import-new">{{ "import-space-name"|t }}<input name="space_name" autocomplete="off"></label>
+          <label class="check"><input type="radio" name="target" value="existing"> {{ "import-existing"|t }}</label>
+          <div class="import-existing" hidden>
+            <label>{{ "import-space"|t }}<select name="space"></select></label>
+            <div class="rel-target import-parent">
+              <label>{{ "import-inside"|t }}<input class="parent-search" placeholder="{{ "import-inside-placeholder"|t }}" autocomplete="off"></label>
+              <input type="hidden" name="parent" value="">
+              <ul class="rel-results" role="listbox" hidden></ul>
+            </div>
+            <label class="check"><input type="checkbox" name="wrap" checked> <span class="import-wrap-label">{{ "import-wrap"|t }}</span></label>
+          </div>
+        </fieldset>
+        <details class="import-report"><summary>{{ "import-report"|t }}</summary><ul></ul></details>
+      </section>
+      <p class="dialog-error" role="alert" hidden></p>
+      <div class="dialog-buttons">
+        <button type="button" onclick="this.closest('dialog').close()">{{ "cancel"|t }}</button>
+        <button class="btn-primary" type="submit" disabled>{{ "import-title"|t }}</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="new-space-dialog" class="dialog">
+    <form id="new-space-form">
+      <h2>{{ "new-space-title"|t }}</h2>
+      <label>{{ "name"|t }}
+        <input name="name" required autocomplete="off" placeholder="{{ "new-space-placeholder"|t }}">
+      </label>
+      <label class="check"><input type="checkbox" name="cifrato"> {{ "new-space-encrypted"|t }} <span class="meta">{{ "new-space-encrypted-note"|t }}</span></label>
+      <p class="dialog-error" role="alert" hidden></p>
+      <div class="dialog-buttons">
+        <button type="button" onclick="this.closest('dialog').close()">{{ "cancel"|t }}</button>
+        <button class="btn-primary" type="submit">{{ "create"|t }}</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="comment-dialog" class="dialog">
+    <form id="comment-form">
+      <h2>{{ "comment-title"|t }}</h2>
+      <input type="hidden" name="space" value="">
+      <input type="hidden" name="blocco" value="">
+      <input type="hidden" name="da" value="">
+      <input type="hidden" name="a" value="">
+      <input type="hidden" name="citazione" value="">
+      <input type="hidden" name="in_risposta_a" value="">
+      <blockquote class="comment-quote" hidden></blockquote>
+      <label>{{ "comment-text"|t }}
+        <textarea name="testo" rows="4" required autocomplete="off" placeholder="{{ "comment-placeholder"|t }}"></textarea>
+      </label>
+      <p class="dialog-error" role="alert" hidden></p>
+      <div class="dialog-buttons">
+        <button type="button" onclick="this.closest('dialog').close()">{{ "cancel"|t }}</button>
+        <button class="btn-primary" type="submit">{{ "comment-submit"|t }}</button>
+      </div>
+    </form>
+  </dialog>
+</div>
+{% endblock %}

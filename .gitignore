@@ -1,0 +1,28 @@
+/target
+**/target
+web/node_modules
+/scrivistorie-data
+/contastorie-data
+
+# Configurazione locale del server e segreti: mai nel repository
+/scrivistorie-server-config.toml
+/smtp-password
+*.password
+# Le copie compilate dei modelli di deploy/ (stanno sul server, non qui)
+/deploy/produzione.env
+/deploy/server.toml
+
+# Generati da tauri-build a ogni compilazione dell'app nella finestra. Il progetto Android
+# (gen/android) invece sta nel repository: ha modifiche nostre (docs/mobile.md)
+/crates/cs-app/gen/schemas
+
+# Dati privati: account e token di vecchie prove, note interne. Restano solo sul disco
+/privato/
+/reports/
+CLAUDE.local.md
+# Una cartella dati usata per sbaglio nella radice del repository
+/token
+/users/
+/users.bak/
+/system.db*
+/portachiavi*.json

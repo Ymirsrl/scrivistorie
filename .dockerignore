@@ -1,0 +1,20 @@
+# Si esclude tutto e si riammette solo ciò che serve a compilare il server.
+#
+# Un elenco di ciò che *entra*, non di ciò che resta fuori: nella cartella del repository
+# ci sono file che non devono mai finire in un'immagine (`token`, `users/`,
+# `smtp-password`, `scrivistorie-server-config.toml`, `contastorie-data/`), e un elenco di
+# esclusioni se ne dimenticherebbe uno al primo file nuovo.
+*
+
+!Cargo.toml
+!Cargo.lock
+!crates/
+# Incorporati nel binario con `include_str!` (cs-i18n, cs-web/src/assets.rs).
+!locales/
+!web/dist/
+!web/logo.svg
+
+# Dentro le cartelle riammesse: le compilazioni locali e le icone generate dell'app Tauri
+# (cs-app non si compila, ma il suo manifest serve a cargo per leggere il workspace).
+**/target
+crates/cs-app/icons/

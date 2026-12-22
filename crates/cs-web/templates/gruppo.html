@@ -1,0 +1,7 @@
+<h4 class="cat-results-h">{{ titolo }} <span class="count">{{ oggetti.len() }}</span></h4>
+{% if oggetti.is_empty() %}<p class="empty">{{ "cat-no-items"|t }}</p>{% endif %}
+<ul class="search-results">
+  {% for o in oggetti %}
+  <li><a href="#" data-open="{{ o.id }}" data-space="{{ o.space }}"><span class="hit-title">{% if o.title.is_empty() %}<em>{{ "untitled"|t }}</em>{% else %}{{ o.title }}{% endif %} <span class="hit-space">{{ o.space_name }}</span></span></a></li>
+  {% endfor %}
+</ul>

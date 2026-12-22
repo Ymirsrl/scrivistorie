@@ -1,0 +1,51 @@
+[package]
+name = "cs-ai"
+description = "Integrazione con l'AI di Scrivistorie: dialoghi, motori (API e agenti), strumenti, codec dei testi"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+cs-i18n.workspace = true
+cs-model.workspace = true
+cs-core.workspace = true
+cs-crypto.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+uuid = { workspace = true, features = ["v4"] }
+thiserror.workspace = true
+tracing.workspace = true
+async-trait.workspace = true
+tokio = { workspace = true, features = ["sync", "time", "process", "rt", "io-util", "io-std", "macros"] }
+tokio-util.workspace = true
+reqwest.workspace = true
+futures-util.workspace = true
+keyring-core = { workspace = true, optional = true }
+
+[target.'cfg(not(target_os = "android"))'.dependencies]
+keyring = { workspace = true, optional = true }
+
+[target.'cfg(target_os = "android")'.dependencies]
+android-native-keyring-store = { workspace = true, optional = true }
+
+[[bin]]
+# Un agente ACP finto, per le prove (non si installa: serve solo ai test e agli e2e).
+name = "cs-ai-agente-finto"
+path = "src/bin/agente_finto.rs"
+test = false
+bench = false
+
+[features]
+# Le chiavi nel portachiavi del sistema (Keychain, Credential Manager, Secret Service, Keystore
+# di Android).
+default = ["portachiavi"]
+portachiavi = ["dep:keyring", "dep:keyring-core", "dep:android-native-keyring-store"]
+
+[dev-dependencies]
+tempfile.workspace = true
+tokio = { workspace = true, features = ["rt", "macros", "net"] }
+axum.workspace = true
+
+[lints]
+workspace = true

@@ -1,0 +1,16 @@
+<div class="cat-view">
+  <h3 class="cat-h">{{ "det-categories"|t }} <button type="button" class="btn-small" data-action="categories" title="{{ "cat-manage-title"|t }}">{{ "cat-manage"|t }}</button></h3>
+  <ul class="cat-tree" role="tree">
+    {% for r in righe %}
+    <li role="treeitem" class="cat-row cat-{{ r.tipo }}" style="--depth: {{ r.profondita }}">
+      <a href="#" hx-get="/ui/categorie/{{ r.id }}" hx-target="#cat-results" data-cat="{{ r.id }}">{{ r.nome }}</a>
+      {% if r.totale > 0 %}<span class="count">{{ r.totale }}</span>{% endif %}
+    </li>
+    {% endfor %}
+  </ul>
+  <h3 class="cat-h">{{ "det-tags"|t }}</h3>
+  {% if tags.is_empty() %}<p class="empty">{{ "cat-no-tags"|t }}</p>{% endif %}
+  <p class="tag-cloud">
+    {% for t in tags %}<a href="#" class="tag-link" hx-get="/ui/tag?tag={{ t.tag|urlencode }}" hx-target="#cat-results" data-tag="{{ t.tag }}">#{{ t.tag }} <span class="count">{{ t.oggetti }}</span></a> {% endfor %}
+  </p>
+</div>

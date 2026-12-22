@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=Scrivistorie
+Comment=App di scrittura
+Comment[en]=Writing app
+Exec=scrivistorie-app %F
+Icon=eu.scrivistorie.Scrivistorie
+StartupWMClass=scrivistorie-app
+Terminal=false
+Categories=Office;WordProcessor;
+Keywords=romanzo;racconto;scrittura;novel;story;writing;
+MimeType=application/x-scrivistorie-pacchetto;

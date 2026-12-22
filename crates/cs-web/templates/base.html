@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="{{ ""|ui_lang }}" dir="{{ ""|ui_dir }}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="htmx-config" content='{"includeIndicatorStyles": false}'>
+<title>{% block title %}Scrivistorie{% endblock %}</title>
+{% block meta %}{% endblock %}
+<script>try{var t=localStorage.getItem('cs-theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t;if(window.__SCRIVISTORIE_TELEFONO__)document.documentElement.classList.add('telefono');var w=localStorage.getItem('cs-editor-width');if(w==='media'||w==='piena')document.documentElement.dataset.editorWidth=w}catch(e){}</script>
+<link rel="icon" href="/static/logo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/static/app.css">
+<script src="/static/htmx.min.js"></script>
+</head>
+<body>
+{% block body %}{% endblock %}
+<div id="toasts" aria-live="polite"></div>
+<script type="application/json" id="ui-texts">{{ ""|ui_texts }}</script>
+<script src="/static/app.js"></script>
+</body>
+</html>

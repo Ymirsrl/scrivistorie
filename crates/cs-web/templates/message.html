@@ -1,0 +1,27 @@
+{% extends "plain.html" %}
+{% block title %}Scrivistorie — {{ title }}{% endblock %}
+{% block body %}
+<h2 class="auth-title">{{ title }}</h2>
+<p class="lead">{{ lead }}</p>
+{% match confirm %}
+{% when Some with (action) %}
+<form method="post" action="{{ action }}" class="auth-form">
+  <button class="btn-primary" type="submit">{{ button }}</button>
+</form>
+{% when None %}
+{% endmatch %}
+{% match resend %}
+{% when Some with (email) %}
+<form method="post" action="/conferma-di-nuovo" class="auth-form auth-resend">
+  <input type="hidden" name="email" value="{{ email }}">
+  {% include "captcha.html" %}
+  <button class="btn-small" type="submit">{{ "message-resend"|t }}</button>
+</form>
+{% when None %}
+{% endmatch %}
+{% match link %}
+{% when Some with ((text, href)) %}
+<p><a href="{{ href }}">{{ text }}</a></p>
+{% when None %}
+{% endmatch %}
+{% endblock %}

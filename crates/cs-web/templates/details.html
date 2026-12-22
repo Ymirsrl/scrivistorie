@@ -1,0 +1,401 @@
+<div class="details" data-object="{{ id }}" data-space="{{ space }}">
+  <header class="details-head">
+    <h2>{% if title.is_empty() %}<em>{{ "untitled"|t }}</em>{% else %}{{ title }}{% endif %}</h2>
+    <span class="type-badge">{{ type_label }}</span>
+  </header>
+  {% if in_trash %}
+  <p class="details-trash">{{ "det-in-trash"|t }}</p>
+  {% else %}
+  {% if readonly %}<p class="details-trash details-readonly">{% if can_comment %}{{ "det-readonly-comment"|t1("role", role) }}{% else %}{{ "det-readonly"|t1("role", role) }}{% endif %}</p>{% endif %}
+  <div class="details-actions">
+    <button class="btn-small" data-action="export" data-space="{{ space }}" data-id="{{ id }}" data-title="{{ title }}">{{ "det-export"|t }}</button>
+    <button class="btn-small" data-action="graph" data-space="{{ space }}" data-id="{{ id }}" title="{{ "det-graph-title"|t }}">{{ "det-graph"|t }}</button>
+    <button class="btn-small" data-action="reveal-tree" data-space="{{ space }}" data-id="{{ id }}" title="{{ "det-in-tree-title"|t }}">{{ "det-in-tree"|t }}</button>
+  </div>
+  {% endif %}
+  <fieldset class="details-body"{% if readonly %} disabled{% endif %}>
+
+  <section>
+    <h3>{{ "det-properties"|t }}</h3>
+    <form class="field field-type" hx-post="/ui/spaces/{{ space }}/objects/{{ id }}/type" hx-target="#details">
+      <label for="f-type">{{ "type"|t }}</label>
+      <select id="f-type" name="type" class="type-select" title="{{ "det-type-title"|t }}"
+              hx-post="/ui/spaces/{{ space }}/objects/{{ id }}/type" hx-include="closest form" hx-target="#details"
+              hx-trigger="change[this.value !== '']">
+        {% for t in types %}<option value="{{ t.0 }}"{% if t.0 == type_key.as_str() %} selected{% endif %}>{{ t.1 }}</option>{% endfor %}
+        {% if type_custom %}<option value="{{ type_key }}" selected>{{ type_key }}</option>{% endif %}
+        <option value="">{{ "other-type"|t }}</option>
+      </select>
+      <input class="custom-type-input" name="custom_type" placeholder="{{ "det-custom-type-placeholder"|t }}" autocomplete="off" hidden>
+    </form>
+    {% for f in fields %}
+    <form class="field field-{{ f.kind }}{% if !f.valid %} field-invalid{% endif %}" data-field="{{ f.key }}" hx-post="/ui/spaces/{{ space }}/objects/{{ id }}/fields" hx-target="#details" hx-trigger="change"{% if !f.help.is_empty() %} title="{{ f.help }}"{% endif %}>
+      <label for="f-{{ loop.index }}">{{ f.label }}</label>
+      <input type="hidden" name="field" value="{{ f.key }}">
+      <span class="field-control">
+      {% if f.kind == "long_text" %}
+        <textarea id="f-{{ loop.index }}" name="value" rows="3">{{ f.text }}</textarea>
+      {% else if f.kind == "boolean" %}
+        <input id="f-{{ loop.index }}" type="checkbox" name="value" value="on"{% if f.checked %} checked{% endif %}>
+      {% else if f.kind == "select" %}
+        <select id="f-{{ loop.index }}" name="value">
+          <option value="">{{ f.empty_label }}</option>
+          {% for o in f.options %}<option value="{{ o.0 }}"{% if o.2 %} selected{% endif %}>{{ o.1 }}</option>{% endfor %}
+          {% if !f.valid %}<option value="" selected disabled>{{ f.text }}</option>{% endif %}
+        </select>
+      {% else if f.kind == "multi_select" %}
+        <span class="field-multi" id="f-{{ loop.index }}" role="group" aria-label="{{ f.label }}">
+          {% for o in f.options %}<label class="check"><input type="checkbox" name="value" value="{{ o.0 }}"{% if o.2 %} checked{% endif %}> {{ o.1 }}</label>{% endfor %}
+        </span>
+      {% else if f.kind == "story_date" %}
+        <span class="field-story-date">
+          <input id="f-{{ loop.index }}" name="value" value="{{ f.text }}" autocomplete="off" placeholder="{{ f.placeholder }}">
+          {% if f.options.len() > 1 %}
+          <select name="calendario" aria-label="{{ "det-date-calendar"|t }}" title="{{ "det-date-calendar-title"|t }}">
+            {% for o in f.options %}<option value="{{ o.0 }}"{% if o.2 %} selected{% endif %}>{{ o.1 }}</option>{% endfor %}
+          </select>
+          {% else if let Some(o) = f.options.first() %}<input type="hidden" name="calendario" value="{{ o.0 }}">{% endif %}
+          {% if !f.text.is_empty() %}<button type="button" class="field-open" data-action="timeline" data-space="{{ space }}" data-near="{{ id }}" title="{{ "det-open-timeline"|t }}">⏳</button>{% endif %}
+        </span>
+      {% else if f.kind == "image" %}
+        <span class="field-image" id="f-{{ loop.index }}">
+          {% if let Some(src) = f.link %}<img src="{{ src }}" alt="{{ f.label }}" loading="lazy">{% endif %}
+          <button type="button" class="btn-small" data-field-image="{{ f.key }}">{% if f.link.is_some() %}{{ "det-image-replace"|t }}{% else %}{{ "det-image-choose"|t }}{% endif %}</button>
+          {% if f.link.is_some() || !f.valid %}<button type="button" class="btn-small" data-field-clear="{{ f.key }}">{{ "det-image-remove"|t }}</button>{% endif %}
+          <input type="hidden" name="value" value="{{ f.text }}">
+        </span>
+      {% else %}
+        <input id="f-{{ loop.index }}" name="value" value="{{ f.text }}" autocomplete="off"{% if f.kind == "number" %} inputmode="decimal"{% endif %}{% if !f.placeholder.is_empty() %} placeholder="{{ f.placeholder }}"{% endif %}>
+        {% if !f.unit.is_empty() %}<span class="field-unit">{{ f.unit }}</span>{% endif %}
+        {% if f.kind == "url" %}{% if let Some(href) = f.link %}<a class="field-open" href="{{ href }}" target="_blank" rel="noopener" title="{{ "det-open-link"|t }}">↗</a>{% endif %}{% endif %}
+      {% endif %}
+      {% if !f.valid %}<span class="field-warning" title="{{ "det-invalid-title"|t1("kind", f.kind) }}">{{ "det-invalid"|t }}</span>{% endif %}
+      </span>
+    </form>
+    {% for p in f.proposals %}
+    <div class="field-proposal" data-field-proposal="{{ f.key }}" data-suggestion="{{ p.id }}">
+      <span class="field-proposal-text">✎ {% if p.author.is_empty() %}{{ "det-proposal"|t }}{% else %}<strong>{{ p.author }}</strong> {{ "det-proposes"|t }}{% endif %}{% if !p.via_ai.is_empty() %} {{ "det-with-ai"|t }}{% endif %}: {% if p.text.is_empty() %}<em>{{ "det-clear-field"|t }}</em>{% else %}<ins>{{ p.text }}</ins>{% endif %}</span>
+      {% if !in_trash %}<span class="field-proposal-actions">
+        {% if can_decide %}<a href="#" role="button" class="btn-small btn-accept" data-action="suggestion-accept" data-space="{{ space }}" data-id="{{ id }}" data-suggestion="{{ p.id }}">{{ "det-accept"|t }}</a>
+        <a href="#" role="button" class="btn-small" data-action="suggestion-reject" data-space="{{ space }}" data-id="{{ id }}" data-suggestion="{{ p.id }}">{{ "det-reject"|t }}</a>{% endif %}
+        {% if p.mine && can_comment %}<a href="#" role="button" class="btn-small" data-action="suggestion-withdraw" data-space="{{ space }}" data-id="{{ id }}" data-suggestion="{{ p.id }}" title="{{ "det-withdraw-title"|t }}">{{ "det-withdraw"|t }}</a>{% endif %}
+      </span>{% endif %}
+    </div>
+    {% endfor %}
+    {% endfor %}
+    {% if !calendar_warnings.is_empty() %}
+    <div class="calendar-info" role="note">
+      <p><strong>{{ calendar_warnings[0] }}</strong> <button type="button" class="btn-small" data-action="timeline" data-space="{{ space }}" data-calendar="{{ id }}">{{ "det-timeline"|t }}</button></p>
+      {% if calendar_warnings.len() > 1 %}<ul>{% for w in calendar_warnings %}{% if !loop.first %}<li>{{ w }}</li>{% endif %}{% endfor %}</ul>{% endif %}
+    </div>
+    {% endif %}
+    <div class="field field-id">
+      <span class="field-label">ID</span>
+      <span class="id-value">
+        <code title="{{ "det-id-title"|t1("id", id) }}">{{ id }}</code>
+        <button type="button" class="id-copy" data-copy="{{ id }}" title="{{ "det-copy-id"|t }}" aria-label="{{ "det-copy-id"|t }}">⧉</button>
+      </span>
+    </div>
+    <form class="field" hx-post="/ui/spaces/{{ space }}/objects/{{ id }}/fields" hx-target="#details" hx-trigger="change">
+      <label for="f-alias">{{ "det-alias"|t }}</label>
+      <input type="hidden" name="field" value="alias">
+      <input id="f-alias" name="value" value="{{ alias }}" autocomplete="off" placeholder="{{ "det-alias-placeholder"|t }}" title="{{ "det-alias-title"|t }}">
+    </form>
+    <div class="field field-labels field-tags">
+      <span class="field-label" title="{{ "det-tags-title"|t }}">{{ "det-tags"|t }}</span>
+      <span class="labels">
+        {% for t in tags %}<span class="label-chip tag-chip">#{{ t }}{% if !in_trash %}<form class="chip-form" hx-post="/ui/spaces/{{ space }}/objects/{{ id }}/labels" hx-target="#details"><input type="hidden" name="azione" value="togli"><input type="hidden" name="tag" value="{{ t }}"><button type="submit" class="chip-x" title="{{ "det-tag-remove"|t }}" aria-label="{{ "det-tag-remove-named"|t1("tag", t) }}">×</button></form>{% endif %}</span>{% endfor %}
+        {% if !in_trash %}
+        <form class="label-add" hx-post="/ui/spaces/{{ space }}/objects/{{ id }}/labels" hx-target="#details">
+          <input type="hidden" name="azione" value="aggiungi">
+          <input name="tag" list="tag-suggestions-{{ id }}" placeholder="{{ "det-tag-add"|t }}" autocomplete="off" aria-label="{{ "det-tag-new"|t }}" title="{{ "det-tag-add-title"|t }}">
+          <datalist id="tag-suggestions-{{ id }}">{% for t in tag_suggestions %}<option value="{{ t }}">{% endfor %}</datalist>
+        </form>
+        {% endif %}
+      </span>
+    </div>
+    <div class="field field-labels">
+      <span class="field-label">{{ "det-categories"|t }}</span>
+      <span class="labels">
+        {% for c in categories %}<span class="label-chip cat-chip" title="{{ c.1 }}">{{ c.1 }}{% if !readonly %}<form class="chip-form" hx-post="/ui/spaces/{{ space }}/objects/{{ id }}/labels" hx-target="#details"><input type="hidden" name="azione" value="togli"><input type="hidden" name="categoria" value="{{ c.0 }}"><button type="submit" class="chip-x" title="{{ "det-category-remove"|t }}" aria-label="{{ "det-category-remove-named"|t1("category", c.1) }}">×</button></form>{% endif %}</span>{% endfor %}
+        {% if !readonly %}
+        <form class="label-add" hx-post="/ui/spaces/{{ space }}/objects/{{ id }}/labels" hx-target="#details" hx-trigger="change">
+          <input type="hidden" name="azione" value="aggiungi">
+          <select name="categoria" aria-label="{{ "det-category-add"|t }}">
+            <option value="">{{ "det-category-option"|t }}</option>
+            {% for c in category_options %}<option value="{{ c.0 }}">{{ c.1 }}</option>{% endfor %}
+          </select>
+        </form>
+        {% endif %}
+      </span>
+    </div>
+    {% if !free_fields.is_empty() %}
+    <h4 class="fields-free-title" title="{{ "det-free-fields-title"|t }}">{{ "det-free-fields"|t }}</h4>
+    {% for f in free_fields %}
+    <form class="field field-free" data-field="{{ f.0 }}" hx-post="/ui/spaces/{{ space }}/objects/{{ id }}/fields" hx-target="#details" hx-trigger="change">
+      <label for="ff-{{ loop.index }}">{{ f.0 }}</label>
+      <input type="hidden" name="field" value="{{ f.0 }}">
+      <span class="field-control">
+        <input id="ff-{{ loop.index }}" name="value" value="{{ f.1 }}" autocomplete="off">
+        <button type="button" class="icon-btn field-adopt" hx-post="/ui/spaces/{{ space }}/objects/{{ id }}/adopt" hx-target="#details" title="{{ "det-adopt-title"|t2("field", f.0, "type", type_label) }}">＋</button>
+      </span>
+    </form>
+    {% endfor %}
+    {% endif %}
+    <form class="field field-add" hx-post="/ui/spaces/{{ space }}/objects/{{ id }}/fields" hx-target="#details">
+      <input name="field" placeholder="{{ "det-new-field"|t }}" required autocomplete="off">
+      <input name="value" placeholder="{{ "det-value"|t }}" autocomplete="off">
+      <button class="btn-small" type="submit">{{ "det-add"|t }}</button>
+    </form>
+    {% if let Some((chars, chars_no_spaces, words, raw_chars)) = stats %}
+    <dl class="text-stats" aria-label="{{ "det-stats"|t }}">
+      <div><dt>{{ "det-chars"|t }}</dt><dd data-stat="chars">{{ chars }}</dd></div>
+      <div><dt>{{ "det-chars-no-spaces"|t }}</dt><dd data-stat="chars_no_spaces">{{ chars_no_spaces }}</dd></div>
+      <div><dt>{{ "det-words"|t }}</dt><dd data-stat="words">{{ words }}</dd></div>
+      <div><dt>{{ "det-pages"|t }}</dt><dd data-stat="cartelle" data-chars="{{ raw_chars }}" title="{{ "det-pages-title"|t }}"></dd></div>
+    </dl>
+    {% endif %}
+    <p class="meta">{% if let Some(u) = updated %}{{ "det-modified"|t1("when", u) }}{% if !updated_by.is_empty() %} {{ "det-modified-by"|t1("who", updated_by) }}{% match updated_signed %}{% when Some(true) %} <span class="signed" title="{{ "det-signed-title"|t }}">✓</span>{% when Some(false) %} <span class="unsigned" title="{{ "det-unsigned-title"|t }}">{{ "det-unsigned"|t }}</span>{% when None %}{% endmatch %}{% endif %}{% endif %}</p>
+    {% if has_history %}<p class="details-history"><button type="button" class="btn-small" data-action="history" data-space="{{ space }}" data-id="{{ id }}" title="{{ "det-history-title"|t }}">{{ "det-history"|t }}</button></p>{% endif %}
+  </section>
+
+  {%- macro link_form(sec) -%}
+    <form class="rel-add rel-link" hx-post="/ui/spaces/{{ space }}/objects/{{ id }}/link" hx-target="#details" data-space="{{ space }}" data-self="{{ id }}" data-types="{{ sec.types }}">
+      <input type="hidden" name="rel" value="{{ sec.key }}"><input type="hidden" name="side" value="{{ sec.side }}">
+      <div class="rel-target">
+        <input class="rel-search" placeholder="{{ sec.hint }}" autocomplete="off" aria-label="{{ "det-link-target-named"|t1("relation", sec.label) }}">
+        <input type="hidden" name="target" value="">
+        <ul class="rel-results" role="listbox" hidden></ul>
+      </div>
+      <button class="btn-small" type="submit">{% if sec.side == "children" || sec.side == "parent" %}{{ "det-move-here"|t }}{% else if sec.one && !sec.items.is_empty() %}{{ "det-change"|t }}{% else %}{{ "det-link"|t }}{% endif %}</button>
+      {% if let Some(t) = sec.new_type %}<button type="button" class="btn-small" data-action="new-object" data-space="{{ space }}" data-parent="{{ id }}" data-parent-title="{{ title }}" data-parent-type="{{ type_key }}" data-type="{{ t }}">{{ "det-new"|t }}</button>{% endif %}
+    </form>
+  {%- endmacro -%}
+  {% if shared_box %}
+  <section class="shared-with" data-shared-with="{{ id }}" data-space="{{ space }}" hidden>
+    <h3>{{ "det-shared-with"|t }}</h3>
+    <ul class="shared-list"></ul>
+  </section>
+  {% endif %}
+  <section class="bookmarks">
+    <h3>{{ "det-bookmarks"|t }}{% if !bookmarks.is_empty() %} <span class="count">{{ bookmarks.len() }}</span>{% endif %}</h3>
+    {% if bookmarks.is_empty() %}<p class="empty">{% if readonly %}{{ "det-no-bookmarks"|t }}{% else %}{{ "det-no-bookmarks-hint"|t }}{% endif %}</p>{% endif %}
+    <ul class="bookmark-list">
+      {% for (b, links) in bookmarks %}
+      <li class="bm-{{ b.color_key() }}" data-bookmark-item="{{ b.id }}">
+        <a href="#" data-bookmark-go="{{ b.id }}" data-block="{{ b.block }}">
+          <span class="bm-dot" aria-hidden="true"></span>
+          <span class="bm-label">{% if b.title.is_empty() %}{% if b.point %}<em>{{ "det-bookmark-point"|t }}</em>{% else %}«{{ b.text }}»{% endif %}{% else %}{{ b.title }}{% endif %}
+            {% if !b.title.is_empty() || b.point %}{% if !b.text.is_empty() %}<small>{% if b.point %}{{ b.text }}{% else %}«{{ b.text }}»{% endif %}</small>{% endif %}{% endif %}</span>
+        </a>
+        {% if !readonly %}<span class="bm-actions">
+          <button type="button" class="icon-btn" data-bookmark-edit="{{ b.id }}" title="{{ "det-bookmark-edit"|t }}" aria-label="{{ "det-bookmark-edit"|t }}">✎</button>
+          <button type="button" class="icon-btn" data-bookmark-remove="{{ b.id }}" title="{{ "det-bookmark-remove"|t }}" aria-label="{{ "det-bookmark-remove"|t }}">×</button>
+          <button type="button" class="btn-small" data-bookmark-link="{{ b.id }}">{{ "det-bookmark-link"|t }}</button>
+        </span>{% endif %}
+        {% if !links.is_empty() %}
+        <ul class="bm-links">
+          {% for l in links %}
+          <li class="bm-link"><span class="rel-note">{{ l.label }}</span> {% if l.broken %}<span class="broken" title="{{ "det-broken-title"|t }}">{{ "det-broken"|t }}</span>{% else %}<a href="#" data-open="{{ l.other }}" data-space="{{ space }}"{% if let Some(x) = l.altro %}{% if x.title.is_some() %} data-bookmark="{{ x.id }}"{% endif %}{% endif %}>{% if l.other_title.is_empty() %}<em>{{ "untitled"|t }}</em>{% else %}{{ l.other_title }}{% endif %}</a>{% endif %}{% if let Some(x) = l.altro %}{% if let Some(t) = x.title %} <a href="#" class="bm-ref bm-{{ x.color }}" data-open="{{ l.other }}" data-space="{{ space }}" data-bookmark="{{ x.id }}">§ {{ t }}</a>{% else %} <span class="rel-note">{{ "det-bookmark-missing"|t }}</span>{% endif %}{% endif %}</li>
+          {% endfor %}
+        </ul>
+        {% endif %}
+      </li>
+      {% endfor %}
+    </ul>
+  </section>
+
+  <section class="relations">
+    <h3>{{ "det-relations"|t }}</h3>
+    {% if let Some(c) = confirm %}
+    <div class="rel-confirm" role="alertdialog" aria-label="{{ "det-confirm"|t }}">
+      <p><strong>{{ "det-confirm-limits"|t1("relation", c.relation) }}</strong></p>
+      <ul>{% for l in c.lines %}<li>{{ l }}</li>{% endfor %}</ul>
+      <form hx-post="/ui/spaces/{{ space }}/objects/{{ id }}/link" hx-target="#details">
+        <input type="hidden" name="rel" value="{{ c.rel }}"><input type="hidden" name="side" value="{{ c.side }}">
+        <input type="hidden" name="target" value="{{ c.target }}"><input type="hidden" name="replace" value="1">
+        <input type="hidden" name="qui" value="{{ c.qui }}"><input type="hidden" name="altro" value="{{ c.altro }}">
+        <button class="btn-primary" type="submit">{{ "det-replace"|t }}</button>
+        <button class="btn-small" type="button" hx-get="/ui/spaces/{{ space }}/objects/{{ id }}/details" hx-target="#details">{{ "cancel"|t }}</button>
+      </form>
+    </div>
+    {% endif %}
+    {% for sec in sections %}{% if !sec.items.is_empty() %}
+    <div class="rel-section" data-rel="{{ sec.key }}" data-side="{{ sec.side }}">
+      <h4>{{ sec.label }}{% if !sec.declared %} <span class="rel-free" title="{{ "det-rel-free-title"|t }}">{{ "det-rel-free"|t }}</span>{% endif %}</h4>
+      {% if let Some(w) = sec.warning %}<p class="rel-warning" role="note">{{ w }}</p>{% endif %}
+      <ul class="flat-list">
+        {% for it in sec.items %}
+        <li class="rel-item{% if it.trashed %} trashed{% endif %}{% if it.wrong_type %} wrong-type{% endif %}" data-id="{{ it.id }}">
+          {% if let Some(q) = it.qui %}{% if q.title.is_some() %}<a href="#" class="bm-ref bm-{{ q.color }}" data-bookmark-go="{{ q.id }}">§ {{ q.title.as_deref().unwrap_or_default() }}</a> →{% else %}<span class="rel-note">{{ "det-bookmark-missing"|t }}</span> →{% endif %} {% endif %}
+          {% if it.broken %}<span class="broken" title="{{ "det-broken-title"|t }}">{{ "det-broken"|t }}</span>{% else %}<a href="#" data-open="{{ it.id }}" data-space="{{ space }}">{% if it.title.is_empty() %}<em>{{ "untitled"|t }}</em>{% else %}{{ it.title }}{% endif %}</a>{% endif %}
+          {% if let Some(x) = it.altro %}{% if x.title.is_some() %}<a href="#" class="bm-ref bm-{{ x.color }}" data-open="{{ it.id }}" data-space="{{ space }}" data-bookmark="{{ x.id }}">§ {{ x.title.as_deref().unwrap_or_default() }}</a>{% else %}<span class="rel-note">{{ "det-bookmark-missing"|t }}</span>{% endif %}{% endif %}
+          {% if it.trashed %}<span class="rel-note">{{ "det-in-trash-note"|t }}</span>{% endif %}
+          {% if it.wrong_type %}<span class="rel-note" title="{{ "det-wrong-type-title"|t }}">{{ "det-wrong-type"|t }}</span>{% endif %}
+          {% if !it.attrs.is_empty() && !it.broken %}
+          <span class="rel-attrs">
+            {% for a in it.attrs %}
+            <form class="rel-attr rel-attr-{{ a.kind }}" hx-post="/ui/spaces/{{ space }}/objects/{{ id }}/rel-attr" hx-target="#details" hx-trigger="change"{% if !a.help.is_empty() %} title="{{ a.help }}"{% endif %}>
+              <input type="hidden" name="rel" value="{{ sec.key }}"><input type="hidden" name="attr" value="{{ a.key }}">
+              <input type="hidden" name="da" value="{{ it.da }}"><input type="hidden" name="a" value="{{ it.a }}">
+              <input type="hidden" name="owner" value="{{ it.owner }}"><input type="hidden" name="other" value="{% if it.owner == it.id %}{{ id }}{% else %}{{ it.id }}{% endif %}">
+              {% if a.kind == "select" %}
+              <select name="value" aria-label="{{ a.label }}: {{ it.title }}">
+                <option value="">{{ a.label|lower }}…</option>
+                {% for o in a.options %}<option value="{{ o.0 }}"{% if o.2 %} selected{% endif %}>{{ o.1 }}</option>{% endfor %}
+              </select>
+              {% else if a.kind == "boolean" %}
+              <label class="check"><input type="checkbox" name="value" value="on"{% if a.checked %} checked{% endif %}> {{ a.label }}</label>
+              {% else if a.kind == "multi_select" %}
+              {% for o in a.options %}<label class="check"><input type="checkbox" name="value" value="{{ o.0 }}"{% if o.2 %} checked{% endif %}> {{ o.1 }}</label>{% endfor %}
+              {% else %}
+              <input name="value" value="{{ a.text }}" placeholder="{{ a.label|lower }}" autocomplete="off" aria-label="{{ a.label }}: {{ it.title }}">
+              {% endif %}
+            </form>
+            {% endfor %}
+          </span>
+          {% endif %}
+          {% if !readonly %}
+          <span class="rel-actions">
+            {% if sec.reorder && sec.items.len() > 1 %}
+            <form class="rel-move" hx-post="/ui/spaces/{{ space }}/objects/{{ id }}/reorder" hx-target="#details">
+              <input type="hidden" name="rel" value="{{ sec.key }}"><input type="hidden" name="target" value="{{ it.id }}">
+              <input type="hidden" name="qui" value="{% if let Some(q) = it.qui %}{{ q.id }}{% endif %}"><input type="hidden" name="altro" value="{% if let Some(x) = it.altro %}{{ x.id }}{% endif %}">
+              {% if !loop.first %}<button class="icon-btn" name="delta" value="-1" title="{{ "det-move-up"|t }}" aria-label="{{ "det-move-up"|t }}">↑</button>{% endif %}
+              {% if !loop.last %}<button class="icon-btn" name="delta" value="1" title="{{ "det-move-down"|t }}" aria-label="{{ "det-move-down"|t }}">↓</button>{% endif %}
+            </form>
+            {% endif %}
+            {% if it.removable %}
+            <form class="rel-remove" hx-post="/ui/spaces/{{ space }}/objects/{{ id }}/unlink" hx-target="#details">
+              <input type="hidden" name="rel" value="{{ sec.key }}"><input type="hidden" name="side" value="{{ sec.side }}"><input type="hidden" name="target" value="{{ it.id }}">
+              <input type="hidden" name="qui" value="{% if let Some(q) = it.qui %}{{ q.id }}{% endif %}"><input type="hidden" name="altro" value="{% if let Some(x) = it.altro %}{{ x.id }}{% endif %}">
+              <button type="submit" title="{{ "det-unlink"|t }}" aria-label="{{ "det-unlink"|t }}">×</button>
+            </form>
+            {% endif %}
+          </span>
+          {% endif %}
+        </li>
+        {% endfor %}
+      </ul>
+      {% if sec.can_add && !readonly %}
+      <details class="rel-more"><summary>{% if sec.one %}{{ "det-change"|t }}{% else %}{{ "det-add-more"|t1("rel", sec.label) }}{% endif %}</summary>{% call link_form(sec) %}{% endcall %}</details>
+      {% endif %}
+    </div>
+    {% endif %}{% endfor %}
+    {% if !readonly %}
+    <div class="rel-empty">
+      {# Il collegamento vuoto non ha la sua riga: lo crea già «+ Relazione» col nome vuoto. #}
+      {% for sec in sections %}{% if sec.items.is_empty() && sec.can_add && sec.key != "collegamento" %}
+      <details class="rel-section rel-section-empty" data-rel="{{ sec.key }}" data-side="{{ sec.side }}"><summary>+ {{ sec.label }}</summary>{% call link_form(sec) %}{% endcall %}</details>
+      {% endif %}{% endfor %}
+      <details class="rel-section rel-section-free"><summary>{{ "det-other-relation"|t }}</summary>
+        <form class="rel-add" hx-post="/ui/spaces/{{ space }}/objects/{{ id }}/link" hx-target="#details" data-space="{{ space }}" data-self="{{ id }}">
+          <input type="hidden" name="side" value="out">
+          <input name="rel" list="rel-names" placeholder="{{ "det-relation-name-optional"|t }}" autocomplete="off" aria-label="{{ "det-relation-name-label"|t }}">
+          <datalist id="rel-names">{% for n in rel_names %}<option value="{{ n }}">{% endfor %}</datalist>
+          <div class="rel-target">
+            <input class="rel-search" placeholder="{{ "det-link-search"|t }}" autocomplete="off" aria-label="{{ "det-link-target"|t }}">
+            <input type="hidden" name="target" value="">
+            <ul class="rel-results" role="listbox" hidden></ul>
+          </div>
+          <button class="btn-small" type="submit">{{ "det-link"|t }}</button>
+        </form>
+      </details>
+    </div>
+    {% endif %}
+  </section>
+
+  <section>
+    <h3>{{ "det-backlinks"|t }}</h3>
+    {% if mentions.is_empty() %}<p class="empty">{{ "det-no-mentions"|t }}</p>{% endif %}
+    <ul class="flat-list">
+      {% for m in mentions %}
+      <li><a href="#" data-open="{{ m.src_object }}" data-space="{{ space }}" data-block="{{ m.src_block }}">{% if m.src_title.is_empty() %}<em>{{ "untitled"|t }}</em>{% else %}{{ m.src_title }}{% endif %}</a> <span class="anchor">«{{ m.anchor }}»</span></li>
+      {% endfor %}
+    </ul>
+  </section>
+
+  <section>
+    <h3>{{ "det-outline"|t }}</h3>
+    {% if outline.is_empty() %}<p class="empty">{{ "det-no-headings"|t }}</p>{% endif %}
+    <ul class="outline">
+      {% for h in outline %}
+      <li class="lvl-{{ h.1 }}" data-heading="{{ h.0 }}"{% if !readonly %} draggable="true" title="{{ "det-drag-heading"|t }}"{% endif %}><a href="#" data-scroll-block="{{ h.0 }}" draggable="false">{{ h.2 }}</a></li>
+      {% endfor %}
+    </ul>
+  </section>
+
+  {% if !images.is_empty() %}
+  <section class="images">
+    <h3>{{ "det-images"|t }} <span class="count">{{ images.len() }}</span></h3>
+    <ul class="image-list">
+      {% for i in images %}
+      <li{% if i.missing_from.is_some() %} class="missing"{% endif %}><a href="#" data-scroll-block="{{ i.block }}">
+        {% match i.thumb %}{% when Some with (t) %}<img src="{{ t }}" alt="" loading="lazy">{% when None %}<span class="image-missing" title="{{ "det-image-missing"|t }}">?</span>{% endmatch %}
+        <span class="image-label">{{ i.label }}{% if let Some(m) = i.missing_from %}<small>{{ "det-missing"|t }}{% if !m.is_empty() %}: {{ m }}{% endif %}</small>{% endif %}</span>
+      </a></li>
+      {% endfor %}
+    </ul>
+    {% if external_images > 0 && !readonly %}
+    <button class="btn-small" type="button" data-action="download-images" data-id="{{ id }}" title="{{ "det-download-images-title"|t }}">{{ "det-download-images"|t1("n", external_images) }}</button>
+    {% endif %}
+  </section>
+  {% endif %}
+  </fieldset>
+
+  <section class="comments">
+    <h3>{{ "det-comments"|t }}</h3>
+    {% if open_suggestions > 0 && can_decide && !in_trash %}
+    <div class="suggestion-bulk">
+      <span class="meta">{{ "det-open-suggestions"|t1("n", open_suggestions) }}</span>
+      <button class="btn-small" type="button" data-action="suggestions-accept-all" data-space="{{ space }}" data-id="{{ id }}">{{ "det-accept-all"|t }}</button>
+      <button class="btn-small" type="button" data-action="suggestions-reject-all" data-space="{{ space }}" data-id="{{ id }}">{{ "det-reject-all"|t }}</button>
+    </div>
+    {% endif %}
+    {% if comments.is_empty() %}<p class="empty">{{ "det-no-comments"|t }}</p>{% endif %}
+    <ul class="comment-list">
+      {% for c in comments %}
+      {% if !c.sets_status.is_empty() %}
+      <li class="comment status-note" style="margin-left: {{ c.depth }}em" data-comment="{{ c.id }}">
+        <p class="meta">{% if c.sets_status == "risolto" %}{% if c.author.is_empty() %}{{ "det-note-resolved-you"|t }}{% else %}{{ "det-note-resolved"|t1("who", c.author) }}{% endif %}{% else %}{% if c.author.is_empty() %}{{ "det-note-reopened-you"|t }}{% else %}{{ "det-note-reopened"|t1("who", c.author) }}{% endif %}{% endif %}</p>
+      </li>
+      {% else %}
+      <li class="comment{% if c.proposal.is_some() %} suggestion{% endif %}{% if c.status != "aperto" %} resolved{% endif %}{% if c.detached %} detached{% endif %}" style="margin-left: {{ c.depth }}em" data-comment="{{ c.id }}"{% if let Some(b) = c.block %} data-block="{{ b }}"{% endif %}>
+        {% if c.detached && c.depth == 0 %}<p class="comment-detached" title="{{ "det-detached-title"|t }}">{{ "det-detached"|t }}</p>{% endif %}
+        {% if let Some(q) = c.quote %}<blockquote class="comment-quote">«{{ q }}»</blockquote>{% endif %}
+        {% if let Some(p) = c.proposal %}
+        <p class="suggestion-head">✎ {% if c.status == "aperto" %}{% if c.author.is_empty() %}{{ "det-sugg-proposal"|t1("action", p.action) }}{% else %}<strong>{{ c.author }}</strong> {{ "det-sugg-proposes"|t1("action", p.action) }}{% endif %}{% else %}{% if c.status == "accettato" %}{{ "det-sugg-accepted"|t }}{% else %}{{ "det-sugg-rejected"|t }}{% endif %}{% if !c.decided_by.is_empty() %} {{ "det-modified-by"|t1("who", c.decided_by) }}{% endif %}: {% if c.author.is_empty() %}{{ "det-sugg-was-proposal"|t1("action", p.action) }}{% else %}<strong>{{ c.author }}</strong> {{ "det-sugg-proposed"|t1("action", p.action) }}{% endif %}{% endif %}</p>
+        {% if !p.fields.is_empty() %}<dl class="suggestion-fields">{% for (k, v) in p.fields %}<dt>{{ k }}</dt><dd><ins>{{ v }}</ins></dd>{% endfor %}</dl>{% endif %}
+        {% if let Some(n) = p.created %}<p class="suggestion-created"><a href="#" data-open="{{ n }}" data-space="{{ space }}">{% if let Some(l) = p.open_label %}{{ l }}{% else %}{{ "det-open-created"|t }}{% endif %}</a></p>{% endif %}
+        <p class="suggestion-diff">{% for (op, t) in p.segments %}{% if *op == "ins" %}<ins>{{ t }}</ins>{% else if *op == "del" %}<del>{{ t }}</del>{% else %}{{ t }}{% endif %}{% endfor %}</p>
+        {% endif %}
+        {% if !c.testo.is_empty() %}<p class="comment-text">{{ c.testo }}</p>{% endif %}
+        {% if !c.author.is_empty() && c.proposal.is_none() %}<p class="comment-author">— {{ c.author }}{% if !c.via_ai.is_empty() %}, {{ "det-with-ai-model"|t1("model", c.via_ai) }}{% endif %}</p>{% else if c.author.is_empty() && !c.via_ai.is_empty() && c.proposal.is_none() %}<p class="comment-author">— {{ "det-with-ai-model"|t1("model", c.via_ai) }}</p>{% endif %}
+        {% if c.proposal.is_some() && !c.via_ai.is_empty() %}<p class="comment-author">✨ {{ "det-with-ai-model"|t1("model", c.via_ai) }}</p>{% endif %}
+        {% if c.proposal.is_some() && c.status == "aperto" && !in_trash %}
+        <div class="comment-actions">
+          {% if can_decide %}
+          <button class="btn-small btn-accept" type="button" data-action="suggestion-accept" data-space="{{ space }}" data-id="{{ id }}" data-suggestion="{{ c.id }}">{{ "det-accept"|t }}</button>
+          <button class="btn-small" type="button" data-action="suggestion-reject" data-space="{{ space }}" data-id="{{ id }}" data-suggestion="{{ c.id }}">{{ "det-reject"|t }}</button>
+          {% endif %}
+          {% if can_comment %}<button class="btn-small" type="button" data-action="comment-reply" data-comment="{{ c.id }}"{% if let Some(b) = c.block %} data-block="{{ b }}"{% endif %}>{{ "det-reply"|t }}</button>{% endif %}
+          {% if c.mine && can_comment %}<button class="btn-small" type="button" data-action="suggestion-withdraw" data-space="{{ space }}" data-id="{{ id }}" data-suggestion="{{ c.id }}" title="{{ "det-withdraw-title"|t }}">{{ "det-withdraw-change"|t }}</button>{% endif %}
+          {% if c.mine && c.dialogo_ai.is_some() %}<button class="btn-small ai-only" type="button" data-action="suggestion-open-dialog" data-space="{{ space }}" data-id="{{ id }}" data-suggestion="{{ c.id }}">{{ "det-open-dialog"|t }}</button>
+          <button class="btn-small ai-only" type="button" data-action="suggestion-redo" data-space="{{ space }}" data-id="{{ id }}" data-suggestion="{{ c.id }}">{{ "det-redo"|t }}</button>{% endif %}
+        </div>
+        {% else if can_comment && c.proposal.is_none() %}
+        <div class="comment-actions">
+          <form hx-post="/ui/spaces/{{ space }}/objects/{{ id }}/comments/{{ c.id }}/status" hx-target="#details">
+            <input type="hidden" name="stato" value="{% if c.status == "risolto" %}aperto{% else %}risolto{% endif %}">
+            <button class="btn-small" type="submit">{% if c.status == "risolto" %}{{ "det-reopen"|t }}{% else %}{{ "det-resolve"|t }}{% endif %}</button>
+          </form>
+          {% if !c.detached %}<button class="btn-small" type="button" data-action="comment-reply" data-comment="{{ c.id }}"{% if let Some(b) = c.block %} data-block="{{ b }}"{% endif %}>{{ "det-reply"|t }}</button>{% endif %}
+          {% if c.can_delete %}<button class="btn-small" type="button" hx-delete="/ui/spaces/{{ space }}/objects/{{ id }}/comments/{{ c.id }}" hx-target="#details" hx-confirm="{{ "det-delete-confirm"|t }}">{{ "det-delete"|t }}</button>{% endif %}
+        </div>
+        {% endif %}
+      </li>
+      {% endif %}
+      {% endfor %}
+    </ul>
+  </section>
+</div>

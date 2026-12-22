@@ -1,0 +1,27 @@
+{% extends "plain.html" %}
+{% block title %}Scrivistorie — {% if reset.is_some() %}{{ "invite-title-reset"|t }}{% else %}{{ "invite-title"|t }}{% endif %}{% endblock %}
+{% block body %}
+{% if !valid %}
+<p class="lead">{{ "invite-invalid"|t }}</p>
+<p><a href="/login">{{ "invite-go-login"|t }}</a></p>
+{% else %}
+{% match reset %}
+{% when Some with (who) %}
+<p class="lead">{{ "invite-reset-lead-1"|t }} <strong>{{ who }}</strong>. {{ "invite-reset-lead-2"|t }}</p>
+{% when None %}
+<p class="lead">{% if admin %}{{ "invite-lead-admin"|t }}{% else %}{{ "invite-lead"|t }}{% endif %}</p>
+{% endmatch %}
+{% if !error.is_empty() %}<p class="auth-error" role="alert">{{ error }}</p>{% endif %}
+<form method="post" class="auth-form">
+  {% if reset.is_none() %}
+  <label>{{ "username"|t }} <input name="username" value="{{ username }}" autocomplete="username" autocapitalize="none" inputmode="email" autocorrect="off" spellcheck="false" required autofocus pattern="[A-Za-z0-9._\-]{2,32}" title="{{ "username-title"|t }}"></label>
+  <label>{{ "name"|t }} <input name="name" value="{{ name }}" autocomplete="name" placeholder="{{ "invite-name-placeholder"|t }}"></label>
+  <label>{{ "email"|t }} <input name="email" type="email" value="{{ email }}" autocomplete="email" placeholder="{{ "invite-email-placeholder"|t }}"></label>
+  {% endif %}
+  <label>{{ "password"|t }} <input name="password" type="password" autocomplete="new-password" minlength="{{ min_password }}" required></label>
+  <p class="auth-note">{{ "password-rules"|t1("n", min_password) }}</p>
+  <label>{{ "password-repeat"|t }} <input name="password2" type="password" autocomplete="new-password" minlength="{{ min_password }}" required></label>
+  <button class="btn-primary" type="submit">{% if reset.is_some() %}{{ "invite-save-password"|t }}{% else %}{{ "invite-create-account"|t }}{% endif %}</button>
+</form>
+{% endif %}
+{% endblock %}

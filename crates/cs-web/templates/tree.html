@@ -1,0 +1,47 @@
+{% macro node_row(n, note, role) %}
+  <li class="node" data-id="{{ n.info.id }}" role="treeitem">
+    <div class="row" data-open="{{ n.info.id }}" data-space="{{ space }}" data-role="{{ role }}"{% if !trash %} data-drop="{{ n.info.id }}"{% endif %}{% if trash %} data-in-trash{% endif %}{% if self.has_text(n.info.type_key) %} data-has-text{% endif %}{% if note.is_some() %} data-trash-root{% endif %}>
+      {% if n.has_children %}
+      <button class="twisty" data-toggle="{{ n.info.id }}" aria-label="{{ "tree-expand"|t }}">▸</button>
+      {% else %}
+      <span class="twisty"></span>
+      {% endif %}
+      <span class="title" title="{{ n.info.title }}">{% if n.info.title.is_empty() %}<em>{{ "untitled"|t }}</em>{% else %}{{ n.info.title }}{% endif %}</span>
+      {% if let Some(note) = note %}<span class="type trash-note" title="{{ note }}">{{ note }}</span>{% else %}<span class="type">{{ n.info.type_key }}</span>{% endif %}
+      {% if !trash %}
+      <button class="row-move" data-move="up" title="{{ "det-move-up"|t }}">↑</button>
+      <button class="row-move" data-move="down" title="{{ "det-move-down"|t }}">↓</button>
+      <button class="add-child" data-action="new-object" data-space="{{ space }}" data-parent="{{ n.info.id }}" data-parent-title="{{ n.info.title }}" data-parent-type="{{ n.info.type_key }}" title="{{ "tree-new-inside"|t }}">+</button>
+      {% endif %}
+      {% if !trash || note.is_some() %}
+      <button class="row-menu" data-row-menu title="{{ "tree-more-actions"|t }}" aria-label="{{ "tree-more-actions"|t }}" aria-haspopup="menu">⋮</button>
+      {% endif %}
+    </div>
+    <div class="children" data-children-of="{{ n.info.id }}" hidden></div>
+  </li>
+{% endmacro %}
+{% if trash && is_root %}
+{% if groups.is_empty() %}<p class="empty">{{ "tree-trash-empty"|t }}</p>{% else %}
+<div class="trash-bar">
+  <span>{{ "tree-trash-expiry"|t }}</span>
+  <button class="btn-small btn-danger" data-trash-empty>{{ "tree-trash-empty-all"|t }}</button>
+</div>
+{% for g in groups %}
+<section class="trash-group" data-trash-group="{{ g.space }}">
+  <div class="trash-group-head">
+    <span class="trash-group-name" title="{% if g.deleted %}{{ "tree-trash-space-deleted-title"|t }}{% else %}{{ "tree-trash-space-title"|t }}{% endif %}">{{ g.name }}{% if g.deleted %} <span class="trash-group-gone">{{ "tree-space-deleted"|t }}</span>{% endif %}</span>
+    <span class="trash-group-count">{{ g.nodes.len() }}</span>
+    <button class="btn-small" data-trash-empty-space="{{ g.space }}" data-space-label="{{ g.name }}" title="{{ "tree-trash-empty-space-title"|t1("space", g.name) }}">{{ "tree-trash-empty-short"|t }}</button>
+  </div>
+  <ul class="tree" role="group">
+    {% for (n, note, role) in g.nodes %}{% call node_row(n, note, role) %}{% endcall %}{% endfor %}
+  </ul>
+</section>
+{% endfor %}
+{% endif %}
+{% else %}
+{% if nodes.is_empty() && is_root %}<p class="empty">{{ "tree-no-items"|t }}</p>{% endif %}
+<ul class="tree" role="group">
+  {% for (n, note, role) in nodes %}{% call node_row(n, note, role) %}{% endcall %}{% endfor %}
+</ul>
+{% endif %}

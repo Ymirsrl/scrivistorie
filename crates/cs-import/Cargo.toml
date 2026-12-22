@@ -1,0 +1,21 @@
+[package]
+name = "cs-import"
+description = "Importazione in Scrivistorie: cartelle di file Markdown (SiYuan, Obsidian e simili) trasformate in oggetti"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+cs-model.workspace = true
+cs-schema.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+pulldown-cmark = { version = "0.13", default-features = false }
+unicode-normalization.workspace = true
+
+[dev-dependencies]
+cs-export.workspace = true
+
+[lints]
+workspace = true

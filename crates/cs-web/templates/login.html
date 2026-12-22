@@ -1,0 +1,18 @@
+{% extends "plain.html" %}
+{% block title %}Scrivistorie — {{ "login-title"|t }}{% endblock %}
+{% block body %}
+<p class="lead">{{ "login-lead"|t }}</p>
+{% if link %}<p class="auth-note" role="status">{{ "login-link-again"|t }}</p>{% endif %}
+{% if !error.is_empty() %}<p class="auth-error" role="alert">{{ error }}</p>{% endif %}
+<form method="post" action="/login" class="auth-form">
+  <input type="hidden" name="next" value="{{ next }}">
+  <label>{{ "login-user"|t }} <input name="username" value="{{ username }}" autocomplete="username" autocapitalize="none" inputmode="email" autocorrect="off" spellcheck="false" required autofocus></label>
+  <label>{{ "password"|t }} <input name="password" type="password" autocomplete="current-password" required></label>
+  {% include "captcha.html" %}
+  <button class="btn-primary" type="submit">{{ "login-submit"|t }}</button>
+</form>
+<p class="auth-note auth-links">
+  {% if iscrizione %}<a href="/iscrizione">{{ "login-register"|t }}</a>{% else %}<span>{{ "login-ask-invite"|t }}</span>{% endif %}
+  {% if recupero %}<a href="/password-dimenticata">{{ "login-forgot"|t }}</a>{% else %}<span>{{ "login-forgot-admin"|t }}</span>{% endif %}
+</p>
+{% endblock %}

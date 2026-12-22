@@ -1,0 +1,25 @@
+[package]
+name = "cs-store"
+description = "File di Scrivistorie su disco: layout degli spazi, lettura, scrittura atomica"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+cs-i18n.workspace = true
+cs-model.workspace = true
+cs-crypto.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+uuid.workspace = true
+blake3.workspace = true
+thiserror.workspace = true
+notify.workspace = true
+tracing.workspace = true
+
+[dev-dependencies]
+tempfile.workspace = true
+
+[lints]
+workspace = true

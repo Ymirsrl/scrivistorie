@@ -1,0 +1,20 @@
+[package]
+name = "cs-spell"
+description = "Il controllo ortografico di Scrivistorie: dizionari Hunspell (quelli di LibreOffice) con spellbook, le parole di un testo, il dizionario personale"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+spellbook = "0.4"
+encoding_rs = "0.8"
+serde.workspace = true
+uuid.workspace = true
+tracing.workspace = true
+
+[dev-dependencies]
+tempfile.workspace = true
+
+[lints]
+workspace = true

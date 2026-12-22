@@ -1,0 +1,66 @@
+[package]
+name = "cs-web"
+description = "Il server HTTP di Scrivistorie, comune all'app e al server (Axum): API JSON, pagine, WebSocket degli eventi"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+cs-core.workspace = true
+cs-schema.workspace = true
+cs-model.workspace = true
+cs-export = { workspace = true, features = ["pdf"] }
+cs-import.workspace = true
+cs-users.workspace = true
+cs-crypto.workspace = true
+cs-sync.workspace = true
+cs-store.workspace = true
+cs-ai = { workspace = true, optional = true }
+async-trait = { workspace = true, optional = true }
+axum.workspace = true
+tokio = { workspace = true, features = ["io-std", "io-util", "process"] }
+serde.workspace = true
+serde_json.workspace = true
+uuid = { workspace = true, features = ["v4"] }
+futures-util.workspace = true
+tracing.workspace = true
+tower-http.workspace = true
+askama = "0.16"
+toml = "1"
+crc32fast = "1"
+blake3.workspace = true
+base64 = "0.23"
+sha2 = "0.11"
+zeroize = { version = "1", features = ["serde"] }
+reqwest.workspace = true
+# Le reti dei proxy fidati (`indirizzo`).
+ipnet = "2"
+cs-spell.workspace = true
+pulldown-cmark = { version = "0.13", default-features = false, features = ["html"] }
+# Le traduzioni dell'interfaccia (docs/lingua.md): file .ftl comuni a Rust e JavaScript.
+cs-i18n.workspace = true
+fluent-bundle = "0.16"
+# La cartella dei pacchetti di lingua, osservata (`lingue`).
+notify.workspace = true
+
+[features]
+# L'integrazione con l'AI (docs/ai.md, docs/ai-piano.md). Si può compilare senza.
+default = ["ai"]
+ai = ["dep:cs-ai", "dep:async-trait"]
+
+[dev-dependencies]
+regex-lite = "0.1"
+cs-export.workspace = true
+tower.workspace = true
+tempfile.workspace = true
+tokio-tungstenite = "0.30"
+http-body-util = "0.1"
+rusqlite.workspace = true
+# Un portachiavi del sistema finto (tests/portachiavi_sistema.rs).
+keyring-core.workspace = true
+ed25519-dalek = { version = "3.0.0", default-features = false, features = ["alloc"] }
+zip = { version = "8.6", default-features = false, features = ["deflate-flate2"] }
+
+[lints]
+workspace = true

@@ -1,0 +1,25 @@
+{
+  "name": "scrivistorie-web",
+  "private": true,
+  "type": "module",
+  "description": "Frontend di Scrivistorie: editor Tiptap e logica dei pannelli. I file in dist/ sono incorporati nel binario del server.",
+  "scripts": {
+    "build": "esbuild src/main.js --bundle --minify --loader:.ftl=text --format=iife --target=es2020 --outfile=dist/app.js && esbuild src/captcha-pagina.js --bundle --minify --loader:.ftl=text --format=iife --target=es2020 --outfile=dist/captcha.js && cp src/app.css dist/app.css && cp node_modules/htmx.org/dist/htmx.min.js dist/htmx.min.js",
+    "test": "node --test test/*.test.js"
+  },
+  "dependencies": {
+    "@fluent/bundle": "0.19.1",
+    "@tiptap/core": "3.32.2",
+    "@tiptap/extension-highlight": "3.32.2",
+    "@tiptap/extension-subscript": "3.32.2",
+    "@tiptap/extension-superscript": "3.32.2",
+    "@tiptap/extension-table": "3.32.2",
+    "@tiptap/pm": "3.32.2",
+    "@tiptap/starter-kit": "3.32.2",
+    "cytoscape": "3.34.4",
+    "htmx.org": "2.0.11"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2"
+  }
+}

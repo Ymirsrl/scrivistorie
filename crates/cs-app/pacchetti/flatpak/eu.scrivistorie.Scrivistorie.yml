@@ -1,0 +1,89 @@
+# Scrivistorie in flatpak (la finestra, cs-app), compilato da sorgente: vedi docs/app.md,
+# «Flatpak». Si costruisce con costruisci.sh, accanto, che prepara cargo-sources.json (le
+# dipendenze di Cargo.lock, scaricate prima: la compilazione è offline, come vuole Flathub).
+id: eu.scrivistorie.Scrivistorie
+runtime: org.gnome.Platform
+runtime-version: '51'
+sdk: org.gnome.Sdk
+sdk-extensions:
+  - org.freedesktop.Sdk.Extension.rust-stable
+command: scrivistorie-app
+finish-args:
+  - --share=ipc
+  - --socket=wayland
+  - --socket=fallback-x11
+  - --device=dri
+  # Il server dell'app su 127.0.0.1 (anche per il browser), la sincronizzazione, i servizi AI.
+  - --share=network
+  # Le cartelle di lavoro si scelgono dove si vuole, e la configurazione è quella di sempre
+  # (~/.config/scrivistorie, condivisa con l'app installata in altro modo).
+  - --filesystem=home
+  - --filesystem=xdg-config/scrivistorie:create
+  # Agenti AI e comando della chiave AI girano sul sistema (flatpak-spawn --host).
+  - --talk-name=org.freedesktop.Flatpak
+  # Le chiavi dei servizi AI nel portachiavi del sistema.
+  - --talk-name=org.freedesktop.secrets
+  # «Mostra nella cartella»: il gestore dei file seleziona il file.
+  - --talk-name=org.freedesktop.FileManager1
+  # git su SSH con le chiavi dell'agente SSH.
+  - --socket=ssh-auth
+modules:
+  # git per l'archivio git delle cartelle di lavoro: il runtime non lo ha.
+  - name: git
+    buildsystem: simple
+    # Da git 2.52 una parte è in Rust (senza dipendenze da scaricare).
+    build-options:
+      append-path: /usr/lib/sdk/rust-stable/bin
+      env:
+        CARGO_NET_OFFLINE: 'true'
+    build-commands:
+      - make -j$FLATPAK_BUILDER_N_JOBS prefix=/app NO_TCLTK=1 NO_PERL=1 NO_PYTHON=1 NO_GETTEXT=1 INSTALL_SYMLINKS=1 all
+      - make prefix=/app NO_TCLTK=1 NO_PERL=1 NO_PYTHON=1 NO_GETTEXT=1 INSTALL_SYMLINKS=1 install
+    cleanup:
+      - /share/gitweb
+      - /share/git-gui
+      - /share/gitk
+      - /share/perl5
+      - /libexec/git-core/git-instaweb
+      - /libexec/git-core/git-web--browse
+    sources:
+      - type: archive
+        url: https://www.kernel.org/pub/software/scm/git/git-2.56.1.tar.xz
+        sha256: f0b0bf89264b9bd2e1c640363e7529643989da76281600473c50745cd34a607f
+
+  - name: scrivistorie
+    buildsystem: simple
+    build-options:
+      append-path: /usr/lib/sdk/rust-stable/bin
+      env:
+        CARGO_HOME: /run/build/scrivistorie/cargo
+        CARGO_NET_OFFLINE: 'true'
+        # Il binario finisce nel pacchetto: niente informazioni di debug enormi.
+        CARGO_PROFILE_RELEASE_DEBUG: '0'
+    build-commands:
+      # tauri/custom-protocol: la versione di produzione (come `cargo tauri build`).
+      - cargo build --release --locked --offline -p cs-app --features tauri/custom-protocol
+      - install -Dm755 target/release/scrivistorie-app /app/bin/scrivistorie-app
+      - install -Dm644 crates/cs-app/pacchetti/flatpak/eu.scrivistorie.Scrivistorie.desktop /app/share/applications/eu.scrivistorie.Scrivistorie.desktop
+      - install -Dm644 crates/cs-app/pacchetti/flatpak/eu.scrivistorie.Scrivistorie.metainfo.xml /app/share/metainfo/eu.scrivistorie.Scrivistorie.metainfo.xml
+      - install -Dm644 crates/cs-app/pacchetti/scrivistorie-mime.xml /app/share/mime/packages/eu.scrivistorie.Scrivistorie.xml
+      - install -Dm644 web/logo.svg /app/share/icons/hicolor/scalable/apps/eu.scrivistorie.Scrivistorie.svg
+      - install -Dm644 crates/cs-app/icons/32x32.png /app/share/icons/hicolor/32x32/apps/eu.scrivistorie.Scrivistorie.png
+      - install -Dm644 crates/cs-app/icons/128x128.png /app/share/icons/hicolor/128x128/apps/eu.scrivistorie.Scrivistorie.png
+      - install -Dm644 crates/cs-app/icons/128x128@2x.png /app/share/icons/hicolor/256x256/apps/eu.scrivistorie.Scrivistorie.png
+    sources:
+      # Il repository com'è sul disco (anche le modifiche non salvate in git), senza ciò che non
+      # serve e senza le cartelle private. Per Flathub: un sorgente `git` con url e tag.
+      - type: dir
+        path: ../../../..
+        skip:
+          - target
+          - .git
+          - web/node_modules
+          - privato
+          - reports
+          - CLAUDE.local.md
+          - .flatpak-builder
+          - crates/cs-app/gen
+          - crates/cs-app/pacchetti/flatpak/cargo-sources.json
+      - cargo-sources.json

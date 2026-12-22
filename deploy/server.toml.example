@@ -1,0 +1,46 @@
+# Modello del file di configurazione di scrivistorie-server in un container.
+#
+# Sul server va in /docker/scrivistorie/server.toml, montato dal compose in
+# /etc/scrivistorie/server.toml (dove il server lo cerca da solo). Tutte le chiavi sono
+# spiegate in `crates/cs-server/src/config.rs` e in `docs/utenti.md`. Una chiave scritta
+# male ferma il server all'avvio (meglio che ignorarla): `ci/deploy.sh` se ne accorge perché
+# il container nuovo non parte.
+#
+# `data`, `bind` e `url` qui non servono: le prime due le fissa l'immagine
+# (SCRIVISTORIE_DATA, SCRIVISTORIE_BIND), l'indirizzo pubblico lo dà il compose
+# (SCRIVISTORIE_URL). Le variabili valgono più del file.
+#
+# Niente segreti in questo file: la password SMTP e la chiave segreta del captcha stanno in
+# `produzione.env` (SCRIVISTORIE_SMTP_PASSWORD, SCRIVISTORIE_CAPTCHA_SEGRETA).
+
+[iscrizioni]
+# invito | libera | approvazione. Senza, la sceglie l'amministratore da Utenti…
+# (le iscrizioni libere o con approvazione vogliono [mail]).
+modalita = "approvazione"
+# termini = "https://…/termini"     # senza: /data/pagine/termini.md e privacy.md
+# privacy = "https://…/privacy"
+# domini = ["scuola.it"]
+
+[mail]
+mittente = "Scrivistorie <noreply@storie.esempio.it>"
+smtp = "smtp.esempio.it"
+porta = 587
+sicurezza = "starttls"
+utente = "noreply@storie.esempio.it"
+# La password: SCRIVISTORIE_SMTP_PASSWORD in produzione.env.
+
+# I proxy davanti al server: da loro si accetta l'indirizzo vero di chi si collega
+# (X-Forwarded-For). Si può dare anche con SCRIVISTORIE_PROXY_FIDATI nel compose, che vale
+# più del file. La sottorete della rete di Traefik:
+#   docker network inspect proxy --format '{{range .IPAM.Config}}{{.Subnet}}{{end}}'
+# [rete]
+# proxy_fidati = ["10.0.1.0/24"]
+
+[sincronizzazione]
+quota_mb = 1024          # per persona; 0 = senza limite (si cambia per una persona da «Utenti…»)
+max_file_mb = 50
+
+# [captcha]
+# servizio = "turnstile"
+# chiave_sito = "0x4AAAA…"
+# # La chiave segreta: SCRIVISTORIE_CAPTCHA_SEGRETA in produzione.env.

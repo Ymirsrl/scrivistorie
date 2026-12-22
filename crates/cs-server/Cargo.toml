@@ -1,0 +1,38 @@
+[package]
+name = "cs-server"
+description = "Scrivistorie per più persone: account, ruoli, sincronizzazione; senza AI"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[[bin]]
+name = "scrivistorie-server"
+path = "src/main.rs"
+
+[dependencies]
+cs-web.workspace = true
+cs-core.workspace = true
+cs-users.workspace = true
+cs-i18n.workspace = true
+cs-sync.workspace = true
+tokio.workspace = true
+sha2 = "0.11"
+serde.workspace = true
+serde_json.workspace = true
+toml = "1"
+# Le mail (iscrizione, password dimenticata, inviti): SMTP con TLS in Rust, niente OpenSSL.
+lettre = { version = "0.11", default-features = false, features = ["builder", "smtp-transport", "tokio1", "tokio1-rustls-tls", "hostname"] }
+clap.workspace = true
+base64 = "0.23"
+getrandom = "0.4"
+ed25519-dalek = { version = "3.0.0", default-features = false, features = ["alloc"] }
+tracing.workspace = true
+tracing-subscriber.workspace = true
+
+[dev-dependencies]
+tempfile.workspace = true
+zip = { version = "8.6", default-features = false, features = ["deflate-flate2"] }
+
+[lints]
+workspace = true

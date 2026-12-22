@@ -1,0 +1,91 @@
+[workspace]
+resolver = "2"
+members = ["crates/cs-i18n", "crates/cs-spell", "crates/cs-model", "crates/cs-schema", "crates/cs-store", "crates/cs-index", "crates/cs-core", "crates/cs-export", "crates/cs-import", "crates/cs-users", "crates/cs-crypto", "crates/cs-sync", "crates/cs-ai", "crates/cs-web", "crates/cs-desktop", "crates/cs-server", "crates/cs-app"]
+# L'app in una finestra (Tauri) vuole le librerie di WebKitGTK: `cargo build` e `cargo test`
+# senza `-p` la lasciano fuori; si compila con `cargo build -p cs-app`.
+default-members = ["crates/cs-i18n", "crates/cs-spell", "crates/cs-model", "crates/cs-schema", "crates/cs-store", "crates/cs-index", "crates/cs-core", "crates/cs-export", "crates/cs-import", "crates/cs-users", "crates/cs-crypto", "crates/cs-sync", "crates/cs-ai", "crates/cs-web", "crates/cs-desktop", "crates/cs-server"]
+exclude = ["prototipi"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+license = "MIT OR Apache-2.0"
+# 1.92: la chiedono typst 0.15, tauri 2.13 e notify 9 (30 novembre 2026; prima 1.88 per l'AI).
+rust-version = "1.92"
+
+[workspace.dependencies]
+cs-i18n = { path = "crates/cs-i18n" }
+cs-spell = { path = "crates/cs-spell" }
+cs-model = { path = "crates/cs-model" }
+cs-schema = { path = "crates/cs-schema" }
+cs-store = { path = "crates/cs-store" }
+cs-index = { path = "crates/cs-index" }
+cs-core = { path = "crates/cs-core" }
+cs-export = { path = "crates/cs-export" }
+cs-import = { path = "crates/cs-import" }
+cs-users = { path = "crates/cs-users" }
+cs-crypto = { path = "crates/cs-crypto" }
+cs-sync = { path = "crates/cs-sync" }
+cs-ai = { path = "crates/cs-ai" }
+cs-web = { path = "crates/cs-web", default-features = false }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+uuid = { version = "1", features = ["v7", "serde"] }
+blake3 = "1"
+unicode-normalization = "0.1"
+thiserror = "2"
+tempfile = "3"
+rusqlite = { version = "0.43", features = ["bundled", "uuid", "serialize"] }
+notify = "9"
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "sync", "net", "signal", "time"] }
+axum = { version = "0.8", features = ["ws"] }
+tower = { version = "0.5", features = ["util"] }
+tower-http = { version = "0.7", features = ["trace"] }
+futures-util = "0.3"
+clap = { version = "4", features = ["derive", "env"] }
+tracing = "0.1"
+async-trait = "0.1"
+# Le chiamate ai modelli via API (TLS in Rust, senza OpenSSL né cmake).
+reqwest = { version = "0.12", default-features = false, features = ["rustls-tls", "stream", "json", "http2"] }
+keyring = "4.2"
+# Sotto `keyring`, che su Android non funziona: lì l'archivio è quello del Keystore (docs/mobile.md).
+keyring-core = "1.1"
+android-native-keyring-store = "2"
+tokio-util = "0.7"
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+
+[workspace.lints.rust]
+unsafe_code = "forbid"
+
+[workspace.lints.clippy]
+all = { level = "warn", priority = -1 }
+
+# Le password si verificano con Argon2id: senza ottimizzazioni, nella versione di sviluppo
+# un accesso durerebbe secondi.
+[profile.dev.package.argon2]
+opt-level = 3
+
+[profile.dev.package.blake2]
+opt-level = 3
+
+# Anche la cifratura degli spazi: decifrarne uno intero senza ottimizzazioni sarebbe lento.
+[profile.dev.package.chacha20]
+opt-level = 3
+
+[profile.dev.package.poly1305]
+opt-level = 3
+
+[profile.dev.package.ml-kem]
+opt-level = 3
+
+[profile.dev.package.curve25519-dalek]
+opt-level = 3
+
+[profile.dev.package.keccak]
+opt-level = 3
+
+[profile.dev.package.ml-dsa]
+opt-level = 3
+
+[profile.dev.package.ed25519-dalek]
+opt-level = 3
