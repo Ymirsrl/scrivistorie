@@ -15,6 +15,8 @@ And I like to be able to connect things together.
 
 I started with a simple writing app that gradually evolved in something more flexible.
 
+At first, I wrote the code in Rust by hand, but as it was a side project, I didn’t have much time to devote to it and, in the end, I preferred to write stories rather than code in my spare time, so I started using Vibe Code.
+
 - **Your files, on your computer.** Every object is a JSON file on disk, the source of truth. The databases are caches that can be rebuilt at any time.
 - **Works offline, without an account.** The server is optional: it synchronizes several computers and lets you share with other people.
 - **End-to-end encrypted synchronization.** The server only ever sees encrypted envelopes.

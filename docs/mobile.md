@@ -130,6 +130,15 @@ CARGO_PROFILE_DEV_DEBUG=0 cargo tauri android build --debug --target x86_64 --ap
 adb install -r gen/android/app/build/outputs/apk/universal/debug/app-universal-debug.apk
 ```
 
+### APK piccolo (23 dicembre 2026)
+
+`crates/cs-app/pacchetti/android/costruisci.sh` (con `--installa` lo mette sul telefono collegato)
+fa `target/android/Scrivistorie-<versione>-arm64.apk`: 82 MB invece dei 280 e più della versione
+`--debug`, che ha codice non ottimizzato e simboli. È firmato con la chiave di debug del computer,
+quindi si installa sopra la versione di debug senza perdere i dati; per distribuirlo serve una
+chiave propria. Un APK di debug molto più grande del suo contenuto ha spazio vuoto lasciato da
+Gradle, che aggiorna il file precedente: si cancella e si ricompila.
+
 ## Provato
 
 Su un emulatore Android 16 (Pixel 7, x86_64), con Gboard in inglese: creare uno spazio e un

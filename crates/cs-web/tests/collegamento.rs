@@ -105,6 +105,26 @@ async fn local(a: &App, method: &str, uri: &str, body: Option<Value>) -> (Status
     call(&a.state, Some(&format!("Bearer {TOKEN}")), method, uri, body).await
 }
 
+/// Un server che ha cambiato nome e ha ancora configurato quello vecchio: la conferma si apre
+/// all'indirizzo scritto dalla persona, non a quello che il server dice di avere.
+#[tokio::test]
+async fn la_conferma_si_apre_all_indirizzo_scritto() {
+    let dir = tempfile::tempdir().unwrap();
+    let auth = AuthConfig { token: None, allowed_origins: Vec::new() };
+    let users = Arc::new(Users::open(dir.path()).unwrap());
+    let state = AppState::with_workspace(None, Arc::new(auth), None, false)
+        .with_users(users)
+        .with_server_options(cs_web::ServerOptions { url: Some("http://vecchio.esempio.it".into()), ..Default::default() });
+    let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+    let url = format!("http://{}", listener.local_addr().unwrap());
+    tokio::spawn(async move { axum::serve(listener, router(state)).await.unwrap() });
+
+    let a = app();
+    let (st, p) = local(&a, "POST", "/api/collegamento", Some(json!({ "server": url, "dispositivo": "Portatile" }))).await;
+    assert_eq!(st, StatusCode::OK, "{p}");
+    assert_eq!(p["url"], json!(format!("{url}/collega?codice={}", p["codice"].as_str().unwrap())));
+}
+
 /// Drives a full link of the app to the server: POSTs a link request to the app, reads the
 /// returned code, confirms it on the server for `user` with device name `device`, then polls
 /// the app until it reports `collegato: true` and returns the final link state. Panics if the

@@ -909,3 +909,12 @@ l'app: chiave nuova alle 23:52:25, tutti i file rimandati nel minuto dopo.
   se il server si è riavviato per la memoria lo dice il suo registro (non verificato).
 - `remote_err` scrive la catena intera delle cause: «error sending request» da solo non diceva
   se la connessione era stata chiusa, rifiutata, o se il TLS non era andato.
+
+## La conferma si apre all'indirizzo scritto (23 dicembre 2026)
+
+Il server manda all'app l'indirizzo completo della pagina di conferma, composto con il suo
+indirizzo pubblico (`--url`, `SCRIVISTORIE_URL`). Un server che ha cambiato nome, ma ha ancora
+configurato il vecchio, mandava il browser al sito vecchio. Ora l'app apre `/collega` all'indirizzo
+scritto dalla persona (`confirm_url` in `collegamento.rs`). Resta quello del server solo se si è
+scritto `http://` e il server ha `https://`. L'indirizzo configurato va comunque corretto: serve
+per i link delle mail e degli inviti. Prova: `la_conferma_si_apre_all_indirizzo_scritto`.

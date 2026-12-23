@@ -521,6 +521,24 @@ pub fn normalize_server(input: &str) -> Result<String, ApiError> {
     Ok(url)
 }
 
+/// The confirmation page to open in the browser: on the address the person typed, which the
+/// app has just reached.
+///
+/// The server also sends the full address, built from its configured public URL: with the old
+/// one still configured (a server that changed name) the browser would open the old site.
+/// The server's is kept only when it adds HTTPS to an address typed with `http://` (at home or
+/// through a proxy): there the session cookie is `Secure` and would not work without it.
+fn confirm_url(server: &str, from_server: &str, code: &str) -> String {
+    if server.starts_with("http://") && from_server.starts_with("https://") {
+        return from_server.to_owned();
+    }
+    let url = format!("{server}/collega?codice={}", crate::auth::encode_query(code));
+    if url != from_server {
+        tracing::warn!(%server, indirizzo_del_server = %from_server, "il server ha configurato un altro indirizzo pubblico: per la conferma si usa quello scritto");
+    }
+    url
+}
+
 /// `Scrivistorie on <computer name>` (translated), using the hostname where possible.
 ///
 /// Reads `COMPUTERNAME` (Windows), `HOSTNAME`, or `/etc/hostname`, trimming a trailing
@@ -622,7 +640,7 @@ async fn start(State(st): State<AppState>, Json(b): Json<StartBody>) -> Result<J
         server: server.clone(),
         dispositivo: device,
         codice: codice.to_owned(),
-        url: url.to_owned(),
+        url: confirm_url(&server, url, codice),
         scade: v["scade"].as_u64().unwrap_or(now() + 600),
         stato: "attesa".into(),
         errore: None,
@@ -1081,4 +1099,17 @@ async fn adopt_keyring_route(State(st): State<AppState>, Json(b): Json<AdoptBody
     st.sincro.wake();
     tracing::info!(spazi_cifrati = spaces, spazi_in_chiaro = plain, non_riusciti = failed.len(), "passato al portachiavi del server");
     Ok(Json(json!({ "esito": "adottato", "spazi_cifrati": spaces, "spazi_in_chiaro": plain, "non_riusciti": failed })))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::confirm_url;
+
+    /// The typed address wins; the server's only to go from `http` to `https`.
+    #[test]
+    fn indirizzo_della_conferma() {
+        let vecchio = "https://vecchio.esempio.it/collega?codice=AB-12";
+        assert_eq!(confirm_url("https://nuovo.esempio.it", vecchio, "AB-12"), "https://nuovo.esempio.it/collega?codice=AB-12");
+        assert_eq!(confirm_url("http://192.168.1.5:4321", vecchio, "AB-12"), vecchio);
+    }
 }
