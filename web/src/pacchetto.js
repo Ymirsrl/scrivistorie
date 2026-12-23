@@ -3,7 +3,7 @@
 // Il lavoro lo fa il server (crates/cs-core/src/pacchetto.rs).
 
 import { request } from './api.js';
-import { confirmDialog } from './rowmenu.js';
+import { confirmDialog } from './conferma.js';
 import { saveFile } from './nativa.js';
 import { t } from './i18n.js';
 

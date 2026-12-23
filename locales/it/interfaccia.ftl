@@ -283,7 +283,6 @@ det-unlink = Togli il collegamento
 det-add-more = + Aggiungi a «{ $rel }»
 det-other-relation = + Relazione
 det-free-relation-option = Nome libero…
-det-relation-name = nome della relazione
 det-relation-name-optional = nome della relazione (vuoto: collegamento)
 det-relation-name-label = Nome della relazione
 det-link-search = cerca l'elemento da collegare…

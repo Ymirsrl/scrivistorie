@@ -4,7 +4,9 @@
 use axum::extract::{Request, State};
 use axum::http::{header, HeaderMap, StatusCode};
 use axum::middleware::Next;
-use axum::response::{Html, IntoResponse, Response};
+#[cfg(feature = "app")]
+use axum::response::Html;
+use axum::response::{IntoResponse, Response};
 use cs_core::Actor;
 
 use crate::{ApiError, AppState};
@@ -37,11 +39,13 @@ impl AuthConfig {
 
 /// Constant-time comparison of two strings, so the token isn't revealed one character at a
 /// time through a timing side channel. Short-circuits on differing lengths.
+#[cfg(feature = "app")]
 fn same(a: &str, b: &str) -> bool {
     a.len() == b.len() && a.bytes().zip(b.bytes()).fold(0u8, |acc, (x, y)| acc | (x ^ y)) == 0
 }
 
 /// Where a token presented with the request came from.
+#[cfg(feature = "app")]
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 enum Source {
     /// The `Authorization: Bearer` header.
@@ -60,6 +64,7 @@ enum Source {
 /// still sends the old cookie with the new link, and the link must win.
 ///
 /// Returns them in presentation order (header first, then each cookie, then the query).
+#[cfg(feature = "app")]
 fn presented_tokens(headers: &HeaderMap, query: Option<&str>) -> Vec<(Source, String)> {
     let mut out = Vec::new();
     if let Some(v) = headers.get(header::AUTHORIZATION).and_then(|v| v.to_str().ok()) {
@@ -110,6 +115,7 @@ fn origin_allowed(cfg: &AuthConfig, origin: &str, headers: &HeaderMap) -> bool {
 /// Fails closed on purpose: no `Host`, a `Host` that isn't ASCII, `localhost.` (with the final
 /// dot), any name other than `localhost` (DNS rebinding uses names), non-loopback addresses
 /// (`0.0.0.0`), short forms that are not an IP literal (`127.1`) or an empty port are refused.
+#[cfg(feature = "app")]
 fn host_locale(headers: &HeaderMap) -> bool {
     let Some(host) = headers.get(header::HOST).and_then(|v| v.to_str().ok()) else {
         return false;
@@ -133,6 +139,7 @@ fn wants_html(headers: &HeaderMap) -> bool {
 
 /// The HTML page shown to the browser instead of the JSON error when it arrives without a
 /// valid token, in the interface's language.
+#[cfg(feature = "app")]
 fn unauthorized_page() -> String {
     // Il testo tradotto è solo testo: l'HTML sta qui, e il testo passa per l'escape.
     let esc = |id: &str| cs_i18n::html::escape(&cs_i18n::tr(id));
@@ -234,7 +241,7 @@ pub(crate) fn encode_query(s: &str) -> String {
 /// [`require_account`], in local mode checking every presented token (header, cookie, query)
 /// against the configured one and refreshing the `HttpOnly` cookie when a valid link token
 /// arrives. Injects the [`Actor`] into the request extensions before running the handler.
-pub(crate) async fn require_auth(State(state): State<AppState>, mut req: Request, next: Next) -> Response {
+pub(crate) async fn require_auth(State(state): State<AppState>, req: Request, next: Next) -> Response {
     let cfg = &state.auth;
 
     if let Some(origin) = req.headers().get(header::ORIGIN).and_then(|v| v.to_str().ok()) {
@@ -264,6 +271,19 @@ pub(crate) async fn require_auth(State(state): State<AppState>, mut req: Request
         return require_account(&users, req, next).await;
     }
 
+    #[cfg(feature = "app")]
+    return require_token(&state, req, next).await;
+    // Compilato senza l'app e senza account non si entra.
+    #[cfg(not(feature = "app"))]
+    ApiError::new(StatusCode::UNAUTHORIZED, "unauthorized", cs_i18n::tr!("web-serve-accesso-sessione-scaduta-chiave")).into_response()
+}
+
+/// Local mode: checks every presented token (header, cookie, query) against the configured one
+/// — or, without a token, the loopback `Host` — and refreshes the `HttpOnly` cookie when a valid
+/// link token arrives. Injects the local [`Actor`] into the request extensions.
+#[cfg(feature = "app")]
+async fn require_token(state: &AppState, mut req: Request, next: Next) -> Response {
+    let cfg = &state.auth;
     // Senza token (`--no-token`, solo su loopback) l'`Origin` uguale all'`Host` non basta: una
     // pagina di un altro sito ricollegata a 127.0.0.1 dal suo DNS manda il suo nome in tutti e
     // due. Passa solo un `Host` di loopback (revisione EN F7).
@@ -312,7 +332,7 @@ pub(crate) async fn require_auth(State(state): State<AppState>, mut req: Request
     resp
 }
 
-#[cfg(test)]
+#[cfg(all(test, feature = "app"))]
 mod tests {
     use super::*;
 

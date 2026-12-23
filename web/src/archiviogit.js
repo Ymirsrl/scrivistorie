@@ -4,7 +4,7 @@
 
 import { request } from './api.js';
 import { el, dialog, PER_INDIRIZZI, PER_NOMI_UTENTE } from './people.js';
-import { confirmDialog } from './rowmenu.js';
+import { confirmDialog } from './conferma.js';
 import { APP } from './nativa.js';
 import { t, uiLang } from './i18n.js';
 

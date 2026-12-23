@@ -12,7 +12,6 @@ path = "src/main.rs"
 
 [dependencies]
 cs-web.workspace = true
-cs-core.workspace = true
 cs-users.workspace = true
 cs-i18n.workspace = true
 cs-sync.workspace = true

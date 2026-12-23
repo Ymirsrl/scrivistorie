@@ -27,11 +27,13 @@ import { linkBookmarkDialog, addBookmark, bookmarkDialog, findBookmarks, goToBoo
 import { pickImages } from './images.js';
 import { setupTheme } from './theme.js';
 import { closeDrawers, openDrawer, setupColumns, toggleColumn } from './columns.js';
-import { mountSetup, openFoldersDialog, shutdownServer } from './folders.js';
+import { mountSetup, openFoldersDialog } from './folders.js';
+import { shutdownServer } from './spegni.js';
 import { APP, saveFile, savedMessage, setupAppWindow } from './nativa.js';
 import { buttonBusy } from './busy.js';
 import { Importer } from './importer.js';
-import { RowMenu, copyText, confirmDialog } from './rowmenu.js';
+import { RowMenu, copyText } from './rowmenu.js';
+import { confirmDialog } from './conferma.js';
 import { GraphView } from './graph.js';
 import { TableView } from './tabella.js';
 import { TimelineView } from './tempo.js';
@@ -51,7 +53,7 @@ import { fillSharedWith, syncDialog } from './sincronizzazione.js';
 import { checkOffers } from './offerte.js';
 import { setupTelefono, TELEFONO } from './telefono.js';
 import { createEncryptedSpace, keyringDialog, lockAll, sealedSpaces, unlockSpace } from './cifratura.js';
-import { dialog as plainDialog, openAccountDialog, renderProfile, openUsersDialog, serverMode, roleCanEdit, roleCanComment } from './people.js';
+import { dialog as plainDialog, roleCanEdit, roleCanComment } from './people.js';
 
 const STATUS_LABEL = {
   loading: tr('w-caricamento'),
@@ -138,17 +140,7 @@ export function toast(message, kind = 'info', ms = 5000) {
 /** Avviso fisso in cima: il token non è più valido (per esempio dopo un riavvio con un token nuovo). */
 export function authLost() {
   if (document.querySelector('.auth-banner')) return;
-  const msg = serverMode()
-    ? [el('span', {}, (tr('w-sessione-scaduta-stata-chiusa') + ' ')), el('a', { href: `/login?next=${encodeURIComponent(location.pathname)}` }, tr('w-entra-nuovo'))]
-    : [tr('w-sessione-non-piu-valida-apri')];
-  document.body.prepend(el('div', { class: 'auth-banner', role: 'alert' }, ...msg));
-}
-
-/** Il messaggio per una richiesta rifiutata perché la sessione non vale più. */
-function sessionLostMessage() {
-  return serverMode()
-    ? tr('w-sessione-scaduta-chiusa-ricarica-pagina')
-    : tr('w-sessione-non-piu-valida-riapri');
+  document.body.prepend(el('div', { class: 'auth-banner', role: 'alert' }, tr('w-sessione-non-piu-valida-apri')));
 }
 
 /** Errori delle richieste htmx: dentro il modulo che le ha fatte, altrimenti in un avviso. */
@@ -166,7 +158,7 @@ function setupGlobalErrors() {
       /* risposta non JSON */
     }
     if (xhr.status === 401) {
-      msg = sessionLostMessage();
+      msg = tr('w-sessione-non-piu-valida-riapri');
       authLost();
     }
     const box = e.detail.elt.closest && e.detail.elt.closest('form')?.querySelector('.dialog-error');
@@ -711,6 +703,9 @@ function ajax(verb, url, spec) {
   return htmx.ajax(verb, url, spec).catch(() => {});
 }
 
+/** Segna le richieste di `refreshDetails(true)`: ridisegnano anche mentre si scrive. */
+const DETTAGLI_FORZA = 'X-Dettagli-Forza';
+
 // --- applicazione ------------------------------------------------------------
 
 class App {
@@ -742,7 +737,7 @@ class App {
     if (root.dataset.locked) this.askUnlock(this.initialSpace, true);
     // Spazi e documenti condivisi o ceduti a chi usa l'app: un riquadro li propone (anche
     // quelli arrivati mentre l'app era chiusa).
-    if (!serverMode()) setTimeout(checkOffers, 1500);
+    setTimeout(checkOffers, 1500);
   }
 
   // --- spazi cifrati (vedi cifratura.js) -------------------------------------------------
@@ -1665,10 +1660,31 @@ class App {
     // Pagina sostituita (per esempio dopo lo spegnimento): niente da aggiornare.
     if (!details || this.stopped) return;
     // Non sostituire il pannello mentre l'utente sta scrivendo in un campo.
-    if (!force && details.contains(document.activeElement) && ['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement.tagName)) return;
+    if (!force && this.typingInDetails()) return;
     const id = tabObject(tab);
     if (!id) return;
-    ajax('GET', `/ui/spaces/${tab.space}/objects/${id}/details`, { source: details, target: details, swap: 'innerHTML' });
+    ajax('GET', `/ui/spaces/${tab.space}/objects/${id}/details`, {
+      source: details,
+      target: details,
+      swap: 'innerHTML',
+      headers: force ? { [DETTAGLI_FORZA]: '1' } : {},
+    });
+  }
+
+  /** Il cursore è in un campo del pannello dei dettagli. */
+  typingInDetails() {
+    const details = document.getElementById('details');
+    const active = document.activeElement;
+    return !!details && details.contains(active) && ['INPUT', 'TEXTAREA', 'SELECT'].includes(active.tagName);
+  }
+
+  /** La risposta di `refreshDetails` arrivata mentre si è cominciato a scrivere in un campo dello
+      stesso elemento: non si ridisegna, il testo non ancora salvato andrebbe perso. */
+  keepTypedDetails(e) {
+    const { target, requestConfig: req } = e.detail;
+    if (target.id !== 'details' || !req || req.verb !== 'get' || req.headers[DETTAGLI_FORZA]) return;
+    const shown = target.querySelector('.details[data-object]')?.dataset.object;
+    if (shown && req.path.endsWith(`/objects/${shown}/details`) && this.typingInDetails()) e.detail.shouldSwap = false;
   }
 
   persistSoon() {
@@ -2160,7 +2176,7 @@ class App {
       if (this.spaceTree(space)?.hidden) this.setSpaceOpen(space, true);
       this.openObject(space, view.object.id);
     } catch (e) {
-      showFormError(form, e.status === 401 ? sessionLostMessage() : e.message);
+      showFormError(form, e.status === 401 ? tr('w-sessione-non-piu-valida-riapri') : e.message);
     }
   }
 
@@ -2354,7 +2370,7 @@ class App {
       form.closest('dialog').close();
       this.refreshDetailsSoon();
     } catch (e) {
-      showFormError(form, e.status === 401 ? sessionLostMessage() : e.message);
+      showFormError(form, e.status === 401 ? tr('w-sessione-non-piu-valida-riapri') : e.message);
     } finally {
       button.disabled = false;
     }
@@ -3171,10 +3187,6 @@ class App {
           .catch((e) => toast(e.message, 'error'));
       case 'schema':
         return this.openSchemaDialog();
-      case 'account':
-        return openAccountDialog();
-      case 'users':
-        return openUsersDialog();
       case 'folders':
         // Prima di cambiare cartella, tutto ciò che è in sospeso va salvato.
         return openFoldersDialog({ before: () => Promise.all([...this.sessions.values()].map((s) => s.settle())) });
@@ -3312,6 +3324,7 @@ class App {
     // Modalità revisione: i campi dei dettagli si propongono.
     document.body.addEventListener('htmx:afterSettle', () => this.syncDetailsReview());
     document.body.addEventListener('htmx:afterSettle', () => fillSharedWith());
+    document.body.addEventListener('htmx:beforeSwap', (e) => this.keepTypedDetails(e));
     document.body.addEventListener('htmx:configRequest', (e) => {
       const form = e.detail.elt.closest && e.detail.elt.closest('form.field[data-field]');
       if (form && form.closest('.details.details-review') && /\/fields$/.test(e.detail.path)) e.detail.path += '/proponi';
@@ -3584,12 +3597,10 @@ document.addEventListener('DOMContentLoaded', () => {
           .catch((err) => toast(err.message, 'error'));
         return;
       }
-      const a = e.target.closest('[data-action="folders"], [data-action="shutdown"], [data-action="account"], [data-action="users"], [data-action="languages"], [data-action="sync"]');
+      const a = e.target.closest('[data-action="folders"], [data-action="shutdown"], [data-action="languages"], [data-action="sync"]');
       if (!a) return;
       e.preventDefault();
       if (a.dataset.action === 'shutdown') shutdownServer().catch((err) => window.console.error(err));
-      else if (a.dataset.action === 'account') openAccountDialog();
-      else if (a.dataset.action === 'users') openUsersDialog();
       else if (a.dataset.action === 'languages') languagesDialog({ toast });
       else if (a.dataset.action === 'sync') syncDialog().catch((err) => toast(err.message, 'error'));
       else openFoldersDialog();
@@ -3611,6 +3622,4 @@ document.addEventListener('DOMContentLoaded', () => {
   }
   const setup = document.getElementById('folder-setup');
   if (setup) mountSetup(setup);
-  const profile = document.getElementById('profilo');
-  if (profile) renderProfile(profile);
 });

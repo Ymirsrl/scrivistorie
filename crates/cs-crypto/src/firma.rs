@@ -63,14 +63,6 @@ impl std::fmt::Debug for SigningKey {
 }
 
 impl SigningKey {
-    /// A fresh random seed (for a key that doesn't come from the keyring: the one that signs
-    /// a server's standard bundle).
-    ///
-    /// 64 random bytes from the OS (`random`); panics only if the OS provides none.
-    pub fn generate_seed() -> Zeroizing<[u8; 64]> {
-        Zeroizing::new(crate::random::<64>())
-    }
-
     /// From the 64 seed bytes: 32 for ML-DSA, 32 for Ed25519.
     ///
     /// Splits the seed in two halves — first 32 bytes for ML-DSA, last 32 for Ed25519 —

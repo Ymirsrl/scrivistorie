@@ -16,7 +16,7 @@ use uuid::Uuid;
 
 use crate::accounts::{session_cookie, session_token};
 use crate::iscrizione::{capitalize, message, ClientIp, MessagePage};
-use crate::ui::render;
+use crate::pagine::render;
 use crate::{mail, ApiError, AppState};
 #[allow(unused_imports)] // i filtri dei modelli (`t`, `ui_lang`…)
 use crate::i18n::filters;

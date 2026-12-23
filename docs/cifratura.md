@@ -425,7 +425,7 @@ spazio si blocca, le sue schede si chiudono.
 
 ### Irrobustimento (30 novembre 2026)
 
-Dalla revisione di sicurezza (passo 6 del piano, `reports/Piano correzioni sicurezza cs-crypto.md`):
+Dalla revisione di sicurezza (passo 6 del piano):
 
 - **Memoria azzerata** (M3): `chacha20poly1305`, `argon2` e `sha2` con la funzionalità
   `zeroize` (lo stato del cifrario, i blocchi di Argon2id); in `Key::derive_info` il buffer
@@ -460,7 +460,7 @@ Prova: `crates/cs-crypto/src/tests.rs`, `irrobustimento`.
 
 ### Cestino, immagini e conversioni interrotte (3 dicembre 2026)
 
-Da `reports/Correzioni revisione sicurezza EN.md`:
+Dalla revisione EN:
 
 - **Eliminare uno spazio cifrato** toglie `space.json`, che era l'unica copia degli slot: il
   ripristino ricreava lo spazio in chiaro (e riscriveva in chiaro ciò che tornava), e dopo un

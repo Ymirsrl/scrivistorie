@@ -445,11 +445,6 @@ impl Dialogo {
             })
             .collect()
     }
-
-    /// The dialogue's total token usage and cost, summing every run's usage.
-    pub fn uso_totale(&self) -> Uso {
-        self.runs.iter().filter_map(|r| r.uso.as_ref()).fold(Uso::default(), |a, u| a.somma(u))
-    }
 }
 
 /// An event of the dialogue on the WebSocket.

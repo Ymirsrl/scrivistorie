@@ -34,12 +34,34 @@ use axum::{Extension, Json, Router};
 use cs_core::Actor;
 use cs_i18n::pacchetto::{self, ErrorePacchetto, Provenienza};
 use notify::{RecommendedWatcher, RecursiveMode, Watcher as _};
-use serde::Deserialize;
+use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
 
 pub mod catalogo;
 
 use crate::{ApiError, AppState};
+
+/// La sezione `[lingue]` della configurazione (dell'app e del server). Come il resto della
+/// configurazione dell'app, le voci sconosciute si tengono così come sono (`other`); il server
+/// le rifiuta con la sua sezione (`cs-server`, `config::LingueServer`).
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
+pub struct LingueConfig {
+    /// L'indirizzo del catalogo firmato delle lingue; vuoto o assente: quello incorporato
+    /// (oggi nessuno, dunque «non configurato»).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub catalogo: Option<String>,
+    /// Le voci sconosciute, tenute così come sono.
+    #[serde(flatten)]
+    pub other: toml::Table,
+}
+
+#[cfg(feature = "app")]
+impl LingueConfig {
+    /// Niente da scrivere: nessun catalogo scelto e nessuna voce sconosciuta.
+    pub(crate) fn is_default(&self) -> bool {
+        self.catalogo.is_none() && self.other.is_empty()
+    }
+}
 
 /// Quanto si aspetta dopo un cambiamento nella cartella prima di ricaricarla: gli eventi di
 /// una stessa scrittura (file temporaneo, rinomina) si raggruppano in un solo giro.

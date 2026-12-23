@@ -225,13 +225,6 @@ impl CryptoState {
         }
     }
 
-    /// Returns the same state with a different auto-lock idle time; used by tests to shorten
-    /// the idle period.
-    pub fn with_idle(mut self, idle: Duration) -> CryptoState {
-        self.idle = idle;
-        self
-    }
-
     /// Locks the inner state, recovering from a poisoned mutex (a panicked holder) by taking
     /// over its contents.
     fn lock(&self) -> std::sync::MutexGuard<'_, Inner> {

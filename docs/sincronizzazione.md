@@ -713,8 +713,7 @@ mandato ogni versione. Il JSON degli oggetti non cambia: le firme stanno accanto
 
 ## Chiavi firmate dal proprietario (30 novembre 2026)
 
-Dalla revisione di sicurezza del 30 novembre (`reports/Revisione sicurezza cs-crypto.md`, A1;
-piano in `reports/Piano correzioni sicurezza cs-crypto.md`). Prima un server ostile poteva far
+Dalla revisione di sicurezza del 30 novembre (A1). Prima un server ostile poteva far
 adottare all'app una **chiave dello spazio scelta da lui**:
 
 - uno slot «utente» lo può fabbricare chiunque conosca la chiave pubblica della persona
@@ -796,7 +795,7 @@ niente viene eliminato. Va aggiornata per accettarle.
 
 ## Corse tra controlli e blocco di scrittura (14 dicembre 2026)
 
-Dalla revisione EN (F10, `reports/Correzioni revisione sicurezza EN.md`):
+Dalla revisione EN (F10):
 
 - `apply_ops`, `move_object` e `trash_object` controllano il permesso con il blocco dello
   scrittore già preso. Prima lo controllavano fuori: un ruolo tolto (lettore, commentatore)

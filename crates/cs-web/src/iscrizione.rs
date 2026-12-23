@@ -25,7 +25,7 @@ use cs_users::{NewAccount, Status, Users, UsersError};
 use serde::{Deserialize, Serialize};
 use uuid::Uuid;
 
-use crate::ui::render;
+use crate::pagine::render;
 use crate::{mail, ApiError, AppState};
 #[allow(unused_imports)] // i filtri dei modelli (`t`, `ui_lang`…)
 use crate::i18n::filters;

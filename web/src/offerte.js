@@ -6,7 +6,7 @@
 
 import { request, say } from './api.js';
 import { el } from './people.js';
-import { confirmDialog } from './rowmenu.js';
+import { confirmDialog } from './conferma.js';
 import { syncDialog, withKeys } from './sincronizzazione.js';
 import { t } from './i18n.js';
 

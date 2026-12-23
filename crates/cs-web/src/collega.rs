@@ -23,7 +23,7 @@ use serde::Deserialize;
 use serde_json::{json, Value};
 
 use crate::iscrizione::message;
-use crate::ui::render;
+use crate::pagine::render;
 use crate::{ApiError, AppState};
 #[allow(unused_imports)] // i filtri dei modelli (`t`, `ui_lang`…)
 use crate::i18n::filters;

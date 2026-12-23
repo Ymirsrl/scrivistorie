@@ -5,7 +5,7 @@ ricostruibili, interfaccia web (Tiptap + htmx) servita da un server Axum locale,
 nativa con Tauri, server per più persone, cifratura end to end, sincronizzazione e
 condivisione. Fino al 14 novembre 2026 si chiamava Contastorie.
 
-Il quadro completo è nel `README.md` (stato, struttura dei crate, avvio, comandi) e in
+Il quadro completo è nel `README.md` (funzioni, versioni, avvio, API, struttura dei crate) e in
 `docs/`. Questo file dice **come si lavora** sul progetto; **dove si era arrivati** è in
 `CLAUDE.local.md`, se c'è.
 
@@ -22,8 +22,9 @@ Il quadro completo è nel `README.md` (stato, struttura dei crate, avvio, comand
   traduzioni usate dal frontend o il CSS: `cd web && npm run build` e ricompilare (i file di
   `web/dist/` sono incorporati nel binario e **stanno nel repository**: vanno aggiornati).
 - La documentazione si aggiorna con il codice: il documento del tema in `docs/` (una sezione
-  datata, «(30 novembre 2026)», come le altre) e, se cambia lo stato, il `README.md`
-  («Stato», «Da fare»).
+  datata, «(30 novembre 2026)», come le altre) e, se cambia ciò che l'app o il server
+  sanno fare, il `README.md`, che descrive lo **stato attuale**, senza date né storia, ed è
+  **in inglese** (il repository è pubblico); i documenti in `docs/` restano in italiano.
 - Una funzione di sicurezza (cifratura, registro, firme, permessi del server) non si cambia
   senza un test che mostri il caso; meglio dire che manca la prova che tirare a indovinare.
 

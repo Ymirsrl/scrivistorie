@@ -1,6 +1,8 @@
 {% extends "base.html" %}
 {% block title %}Scrivistorie — {{ "home-title"|t }}{% endblock %}
-{% block meta %}<meta name="cs-mode" content="server">{% endblock %}
+{# Solo sul server: il pacchetto dell'account, senza editor né htmx. #}
+{% block htmx %}{% endblock %}
+{% block script %}<script src="/static/account.js"></script>{% endblock %}
 {% block body %}
 <button class="theme-toggle home-theme" data-theme-toggle title="{{ "theme-toggle-title"|t }}">☾</button>
 <div class="home-user">

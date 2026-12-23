@@ -19,55 +19,89 @@
 
 mod accounts;
 mod assets;
+#[cfg(feature = "app")]
 mod categorie;
+#[cfg(feature = "app")]
 pub mod cifratura;
+#[cfg(feature = "app")]
 mod ai;
 #[cfg(feature = "ai")]
 mod ai_strumenti;
+#[cfg(feature = "app")]
 mod history;
 pub mod i18n;
 mod auth;
+#[cfg(feature = "app")]
 pub mod config;
 mod error;
+#[cfg(feature = "app")]
 mod export;
 mod grandi;
 pub mod captcha;
+#[cfg(feature = "app")]
 pub mod finestra;
+#[cfg(feature = "app")]
 mod import;
+#[cfg(feature = "app")]
 mod libro;
 mod iscrizione;
 pub mod lingue;
 pub mod indirizzo;
+#[cfg(feature = "app")]
 mod git;
+#[cfg(feature = "app")]
 pub use git::askpass_main as git_askpass;
 mod mail;
+#[cfg(feature = "app")]
 mod modelli;
+#[cfg(feature = "app")]
 mod ortografia;
 mod collega;
+mod comuni;
+#[cfg(feature = "app")]
 pub mod collegamento;
+#[cfg(feature = "app")]
 pub mod sincro;
+#[cfg(feature = "app")]
 pub mod condivisione;
+#[cfg(feature = "app")]
 mod documenti;
+#[cfg(feature = "app")]
 mod pacchetto;
+#[cfg(feature = "app")]
 mod firme;
+#[cfg(feature = "app")]
 mod persone;
 mod sync;
+mod pagine;
 mod profilo;
+#[cfg(feature = "app")]
 mod media;
+#[cfg(feature = "app")]
 mod schema_ui;
+#[cfg(feature = "app")]
 pub mod reveal;
+#[cfg(feature = "app")]
 mod registro;
+#[cfg(feature = "app")]
 mod routes;
 pub mod run;
+#[cfg(feature = "app")]
 mod ui;
+#[cfg(feature = "app")]
 mod viste;
+#[cfg(feature = "app")]
 mod workspace;
+#[cfg(feature = "app")]
 mod ws;
 
 use std::path::PathBuf;
-use std::sync::{Arc, Mutex, RwLock};
+#[cfg(feature = "app")]
+use std::sync::RwLock;
+use std::sync::{Arc, Mutex};
 
 use axum::Router;
+#[cfg(feature = "app")]
 use cs_core::Core;
 
 pub use accounts::SESSION_COOKIE;
@@ -76,10 +110,13 @@ pub use ai::AiRuntime;
 pub use auth::{AuthConfig, TOKEN_COOKIE};
 pub use cs_users::Users;
 pub use error::ApiError;
+#[cfg(feature = "app")]
 pub use export::ExportConfig;
 pub use grandi::{RichiesteGrandi, RICHIESTE_GRANDI};
 pub use sync::MAX_LOTTO;
+#[cfg(feature = "app")]
 pub use import::ImportSessions;
+#[cfg(feature = "app")]
 pub use workspace::{Folders, Workspace};
 
 /// The multi-person server (`scrivistorie-server`) options that matter for the pages:
@@ -124,17 +161,21 @@ pub struct ServerOptions {
 #[derive(Clone)]
 pub struct AppState {
     /// The open folder; `None` until one is chosen (first opening).
+    #[cfg(feature = "app")]
     workspace: Arc<RwLock<Option<Arc<Workspace>>>>,
     /// How requests are authenticated: token, allowed origins, cookies.
     pub auth: Arc<AuthConfig>,
     /// The analyzed imports waiting for confirmation, by plan id (dropped when the folder
     /// changes).
+    #[cfg(feature = "app")]
     pub imports: Arc<ImportSessions>,
     /// The server runs on the user's computer (loopback address): it may open the file
     /// manager with "Show in folder" and browse folders to choose one. On a remote
     /// server the folder would open there.
+    #[cfg(feature = "app")]
     pub reveal: bool,
     /// Folders managed with the configuration file; `None` with `--data` (fixed folder).
+    #[cfg(feature = "app")]
     pub folders: Option<Arc<Folders>>,
     /// Shutdown signal (menu Scrivistorie → Spegni): `main` waits on it together with
     /// Ctrl+C.
@@ -155,19 +196,24 @@ pub struct AppState {
     /// I posti per le richieste con un corpo grande (revisione EN 1.1, [`grandi`]).
     pub(crate) grandi: Arc<RichiesteGrandi>,
     /// The keyring and the encrypted spaces (desktop version).
+    #[cfg(feature = "app")]
     pub crypto: Arc<cifratura::CryptoState>,
     /// Server mode: the synchronization archive (envelopes only).
     pub sync: Option<Arc<cs_sync::SyncStore>>,
     /// The app on the computer: the link to a synchronization server.
+    #[cfg(feature = "app")]
     pub link: Arc<collegamento::LinkState>,
     /// The synchronization engine (app on the computer).
+    #[cfg(feature = "app")]
     pub sincro: Arc<sincro::SyncEngine>,
     /// The AI (desktop version): configuration, dialogues, ongoing responses.
     #[cfg(feature = "ai")]
     pub ai: Option<Arc<ai::AiRuntime>>,
     /// The app in a native window (`cs-app`): save-as, links in the system browser.
+    #[cfg(feature = "app")]
     pub finestra: Option<Arc<finestra::FinestraState>>,
     /// The spelling checker (docs/ortografia.md): dictionaries and personal words.
+    #[cfg(feature = "app")]
     pub spell: Arc<cs_spell::Speller>,
     /// La cartella dei pacchetti di lingua (docs/lingua.md): nella configurazione dell'app, o
     /// `<dati>/lingue` sul server.
@@ -213,6 +259,7 @@ impl AppState {
     /// State with an already-open, fixed folder (as with `--data`, and in tests).
     ///
     /// No managed folders and no reveal; always local mode.
+    #[cfg(feature = "app")]
     pub fn new(core: Arc<Core>, auth: Arc<AuthConfig>, export: Arc<ExportConfig>) -> AppState {
         AppState::with_workspace(Some(Workspace::from_parts(core, export)), auth, None, false)
     }
@@ -221,6 +268,7 @@ impl AppState {
     ///
     /// The base constructor (used by `new` and by tests): every other field takes its
     /// default value (no users, no sync, default keyring and speller paths).
+    #[cfg(feature = "app")]
     pub fn with_workspace(
         workspace: Option<Workspace>,
         auth: Arc<AuthConfig>,
@@ -229,25 +277,49 @@ impl AppState {
     ) -> AppState {
         AppState {
             workspace: Arc::new(RwLock::new(workspace.map(Arc::new))),
+            reveal,
+            folders,
+            ..AppState::base(auth)
+        }
+    }
+
+    /// Lo stato di `scrivistorie-server`: gli account `users`, nessuna cartella di lavoro.
+    pub fn server(auth: Arc<AuthConfig>, users: Arc<cs_users::Users>) -> AppState {
+        AppState::base(auth).with_users(users)
+    }
+
+    /// Ogni campo con il suo valore vuoto o predefinito.
+    fn base(auth: Arc<AuthConfig>) -> AppState {
+        AppState {
+            #[cfg(feature = "app")]
+            workspace: Default::default(),
             auth,
+            #[cfg(feature = "app")]
             imports: Default::default(),
             shutdown: Arc::new(tokio::sync::Notify::new()),
             build: Arc::from(env!("CARGO_PKG_VERSION")),
-            reveal,
-            folders,
+            #[cfg(feature = "app")]
+            reveal: false,
+            #[cfg(feature = "app")]
+            folders: None,
             users: None,
             throttle: Default::default(),
             limiter: Default::default(),
             captcha: Default::default(),
             server: Default::default(),
             grandi: Default::default(),
+            #[cfg(feature = "app")]
             crypto: Arc::new(cifratura::CryptoState::default()),
             sync: None,
+            #[cfg(feature = "app")]
             link: Arc::new(collegamento::LinkState::default()),
+            #[cfg(feature = "app")]
             sincro: Arc::new(sincro::SyncEngine::default()),
             #[cfg(feature = "ai")]
             ai: None,
+            #[cfg(feature = "app")]
             finestra: None,
+            #[cfg(feature = "app")]
             spell: Arc::new(cs_spell::Speller::new(config::config_dir().join(SPELL_DIR))),
             lingue_dir: PathBuf::new(),
             lingue_catalogo: None,
@@ -259,6 +331,7 @@ impl AppState {
     /// The app in a native window.
     ///
     /// Builder: wraps `f` in a [`finestra::FinestraState`].
+    #[cfg(feature = "app")]
     pub fn with_finestra(mut self, f: Box<dyn finestra::Finestra>) -> AppState {
         self.finestra = Some(Arc::new(finestra::FinestraState::new(f)));
         self
@@ -268,6 +341,7 @@ impl AppState {
     /// tests without the system ones).
     ///
     /// Builder-style: the `Speller` is shared behind an `Arc`.
+    #[cfg(feature = "app")]
     pub fn with_spell(mut self, spell: cs_spell::Speller) -> AppState {
         self.spell = Arc::new(spell);
         self
@@ -302,6 +376,7 @@ impl AppState {
     ///
     /// Tests point this at a temporary folder so encrypted spaces never touch the
     /// user's real keyring.
+    #[cfg(feature = "app")]
     pub fn with_crypto(mut self, crypto: cifratura::CryptoState) -> AppState {
         self.crypto = Arc::new(crypto);
         self
@@ -319,6 +394,7 @@ impl AppState {
     /// Whether the AI is active in this server.
     ///
     /// Always `false` when compiled without the `ai` feature.
+    #[cfg(feature = "app")]
     pub fn has_ai(&self) -> bool {
         #[cfg(feature = "ai")]
         return self.ai.is_some();
@@ -332,13 +408,17 @@ impl AppState {
     /// Also turns the reveal flag off.
     pub fn with_users(mut self, users: Arc<cs_users::Users>) -> AppState {
         self.users = Some(users);
-        self.reveal = false;
+        #[cfg(feature = "app")]
+        {
+            self.reveal = false;
+        }
         self
     }
 
     /// The link to the server in another folder (for tests).
     ///
     /// By default the link lives in the configuration folder.
+    #[cfg(feature = "app")]
     pub fn with_link(mut self, link: collegamento::LinkState) -> AppState {
         self.link = Arc::new(link);
         self
@@ -372,6 +452,7 @@ impl AppState {
     ///
     /// Takes a snapshot clone of the `Arc`; callers keep it alive for as long as they
     /// need the workspace's core.
+    #[cfg(feature = "app")]
     pub fn workspace(&self) -> Option<Arc<Workspace>> {
         self.workspace.read().unwrap_or_else(|e| e.into_inner()).clone()
     }
@@ -381,6 +462,7 @@ impl AppState {
     ///
     /// Locks the old folder's encrypted spaces (saving their snapshot) before swapping
     /// the pointer, then drops the analyzed imports, which belonged to the old folder.
+    #[cfg(feature = "app")]
     pub(crate) fn set_workspace(&self, ws: Option<Arc<Workspace>>) {
         // Gli spazi cifrati della cartella di prima si bloccano (istantanea salvata).
         if let Some(old) = self.workspace() {
@@ -396,6 +478,7 @@ impl AppState {
     ///
     /// Panics if no folder is open — the middleware contract above is what makes this
     /// safe for the handlers inside the app router.
+    #[cfg(feature = "app")]
     pub fn core(&self) -> Arc<Core> {
         Arc::clone(&self.workspace().expect("nessuna cartella aperta").core)
     }
@@ -403,6 +486,7 @@ impl AppState {
     /// The export configuration of the open folder.
     ///
     /// Same panic contract as [`Self::core`].
+    #[cfg(feature = "app")]
     pub fn export(&self) -> Arc<ExportConfig> {
         Arc::clone(&self.workspace().expect("nessuna cartella aperta").export)
     }
@@ -415,6 +499,7 @@ impl AppState {
 /// everything else a JSON `503` error. The «free» paths are the setup, login and
 /// invite pages, the APIs of the workspace, the file system, the window, the version and the
 /// shutdown, and the static assets.
+#[cfg(feature = "app")]
 async fn require_workspace(
     axum::extract::State(state): axum::extract::State<AppState>,
     req: axum::extract::Request,
@@ -442,9 +527,11 @@ async fn require_workspace(
     next.run(req).await
 }
 
+#[cfg(feature = "app")]
 pub use cs_spell::Speller;
 
 /// The dictionaries folder, inside the configuration or data folder.
+#[cfg(feature = "app")]
 pub const SPELL_DIR: &str = "dizionari";
 
 /// La cartella dei pacchetti di lingua, dentro quella della configurazione o dei dati.
@@ -452,14 +539,14 @@ pub const LINGUE_DIR: &str = "lingue";
 
 /// The router: the app's, or the multi-user server's (with accounts).
 ///
-/// Chooses between [`server_router`] and [`app_router`] based on whether `state.users`
-/// is set (server mode).
+/// With the `app` feature, `app_router` when `state.users` is not set; otherwise (and always,
+/// when compiled without it, like `scrivistorie-server` on its own) [`server_router`].
 pub fn router(state: AppState) -> Router {
-    if state.users.is_some() {
-        server_router(state)
-    } else {
-        app_router(state)
+    #[cfg(feature = "app")]
+    if state.users.is_none() {
+        return app_router(state);
     }
+    server_router(state)
 }
 
 /// The multi-user server (`scrivistorie-server`): in the browser only the account (login,
@@ -476,7 +563,7 @@ pub fn server_router(state: AppState) -> Router {
         .merge(profilo::router())
         .merge(sync::router(state.clone()))
         .merge(collega::router())
-        .merge(routes::server_router())
+        .merge(comuni::server_router())
         .layer(axum::middleware::from_fn_with_state(state.clone(), auth::require_auth))
         // Revisione EN 1.6: al client solo «errore interno», il dettaglio nel registro.
         .layer(axum::middleware::from_fn(error::nascondi_interni))
@@ -491,6 +578,7 @@ pub fn server_router(state: AppState) -> Router {
 /// categories, AI, linking, sync, sharing, documents, window, spelling) plus the MCP
 /// router of the AI agents; layers activity tracking, `require_workspace`,
 /// authentication, the language middleware and HTTP tracing.
+#[cfg(feature = "app")]
 pub fn app_router(state: AppState) -> Router {
     routes::router(state.clone())
         .merge(cifratura::router())
@@ -520,11 +608,13 @@ pub fn app_router(state: AppState) -> Router {
 ///
 /// Two v4 UUIDs concatenated in simple (no dashes) form; in each, 6 bits are
 /// fixed by the version and the variant.
+#[cfg(feature = "app")]
 pub fn generate_token() -> String {
     format!("{}{}", uuid::Uuid::new_v4().simple(), uuid::Uuid::new_v4().simple())
 }
 
 /// Name of the file, in the data folder, that keeps the token between runs.
+#[cfg(feature = "app")]
 pub const TOKEN_FILE: &str = "token";
 
 /// Reads the token saved in the data folder, or generates and saves one
@@ -534,6 +624,7 @@ pub const TOKEN_FILE: &str = "token";
 /// On Unix an existing file is chmod'd to `0600`; a new file is created with `0600`
 /// from the start and fsynced before returning. I/O errors (unreadable file,
 /// unwritable folder) propagate.
+#[cfg(feature = "app")]
 pub fn load_or_create_token(data_dir: &std::path::Path) -> std::io::Result<String> {
     let path = data_dir.join(TOKEN_FILE);
     match std::fs::read_to_string(&path) {
@@ -566,7 +657,7 @@ pub fn load_or_create_token(data_dir: &std::path::Path) -> std::io::Result<Strin
     Ok(token)
 }
 
-#[cfg(test)]
+#[cfg(all(test, feature = "app"))]
 mod tests {
     use super::*;
 

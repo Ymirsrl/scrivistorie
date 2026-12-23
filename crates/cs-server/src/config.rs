@@ -92,7 +92,7 @@ pub struct ServerConfig {
 }
 
 /// La sezione `[lingue]` del server: come le altre, una chiave sconosciuta è un errore
-/// (l'app invece la tiene, `cs_web::config::LingueConfig`).
+/// (l'app invece la tiene, `cs_web::lingue::LingueConfig`).
 #[derive(Debug, Default, Clone, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct LingueServer {
@@ -417,7 +417,7 @@ pub struct Effective {
     /// The trusted proxies.
     pub rete: Rete,
     /// The language packages section.
-    pub lingue: cs_web::config::LingueConfig,
+    pub lingue: cs_web::lingue::LingueConfig,
 }
 
 impl ServerConfig {
@@ -486,7 +486,7 @@ impl ServerConfig {
             sincronizzazione: self.sincronizzazione,
             captcha: self.captcha,
             rete: self.rete,
-            lingue: cs_web::config::LingueConfig { catalogo: self.lingue.catalogo, ..Default::default() },
+            lingue: cs_web::lingue::LingueConfig { catalogo: self.lingue.catalogo, ..Default::default() },
         }
     }
 }

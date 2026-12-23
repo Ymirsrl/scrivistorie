@@ -102,6 +102,35 @@ async fn sign_up(env: &Env, admin: bool, username: &str) -> String {
     session_of(&cookie)
 }
 
+/// Sul server non c'è l'editor: le pagine caricano `account.js`, e i file e le route dell'app
+/// rispondono 404 anche a chi è entrato (docs/utenti.md, «Il server compilato senza l'app»).
+#[tokio::test]
+async fn il_server_non_ha_l_editor() {
+    let e = env();
+    let anna = sign_up(&e, true, "anna").await;
+    let get = |uri: &'static str| {
+        let (st, cookie) = (e.state.clone(), format!("cs_session={anna}"));
+        async move {
+            let r = router(st).oneshot(Request::get(uri).header(header::COOKIE, cookie).body(Body::empty()).unwrap()).await.unwrap();
+            let status = r.status();
+            let b = http_body_util::BodyExt::collect(r.into_body()).await.unwrap().to_bytes();
+            (status, String::from_utf8_lossy(&b).into_owned())
+        }
+    };
+    for pagina in ["/", "/profilo"] {
+        let (s, html) = get(pagina).await;
+        assert_eq!(s, StatusCode::OK, "{pagina}");
+        assert!(html.contains("/static/account.js"), "{pagina}");
+        assert!(!html.contains("app.js") && !html.contains("htmx"), "{pagina}");
+    }
+    let (s, js) = get("/static/account.js").await;
+    assert_eq!(s, StatusCode::OK);
+    assert!(!js.to_lowercase().contains("prosemirror"), "l'editor è finito nel pacchetto dell'account");
+    for uri in ["/static/app.js", "/static/htmx.min.js", "/api/spaces", "/api/schema", "/api/ws", "/setup"] {
+        assert_eq!(get(uri).await.0, StatusCode::NOT_FOUND, "{uri}");
+    }
+}
+
 /// Logged-out behaviour (redirects and 401s), login with a safe `next`, and logout.
 #[tokio::test]
 async fn accesso_e_pagine_pubbliche() {

@@ -364,7 +364,7 @@ export class GraphView {
       const ext = this.graph.nodes.filter((n) => n.external).length;
       this.focusBox.append(
         el('span', { class: 'graph-title' }, (tr('w-gruppo') + ' '), el('strong', {}, this.title(tab.root) || '…')),
-        ext ? el('span', { class: 'graph-hint' }, tr('graph-linked-outside', { n: ext })) : null,
+        ...(ext ? [el('span', { class: 'graph-hint' }, tr('graph-linked-outside', { n: ext }))] : []),
       );
     }
     this.focusBox.title = tr('w-clic-dettagli-doppio-clic-apri');

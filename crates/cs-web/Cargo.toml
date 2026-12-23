@@ -8,22 +8,22 @@ rust-version.workspace = true
 
 [dependencies]
 cs-core.workspace = true
-cs-schema.workspace = true
-cs-model.workspace = true
-cs-export = { workspace = true, features = ["pdf"] }
-cs-import.workspace = true
+cs-schema = { workspace = true, optional = true }
+cs-model = { workspace = true, optional = true }
+cs-export.workspace = true
+cs-import = { workspace = true, optional = true }
 cs-users.workspace = true
-cs-crypto.workspace = true
+cs-crypto = { workspace = true, optional = true }
 cs-sync.workspace = true
-cs-store.workspace = true
+cs-store = { workspace = true, optional = true }
 cs-ai = { workspace = true, optional = true }
 async-trait = { workspace = true, optional = true }
 axum.workspace = true
-tokio = { workspace = true, features = ["io-std", "io-util", "process"] }
+tokio.workspace = true
 serde.workspace = true
 serde_json.workspace = true
 uuid = { workspace = true, features = ["v4"] }
-futures-util.workspace = true
+futures-util = { workspace = true, optional = true }
 tracing.workspace = true
 tower-http.workspace = true
 askama = "0.16"
@@ -36,7 +36,7 @@ zeroize = { version = "1", features = ["serde"] }
 reqwest.workspace = true
 # Le reti dei proxy fidati (`indirizzo`).
 ipnet = "2"
-cs-spell.workspace = true
+cs-spell = { workspace = true, optional = true }
 pulldown-cmark = { version = "0.13", default-features = false, features = ["html"] }
 # Le traduzioni dell'interfaccia (docs/lingua.md): file .ftl comuni a Rust e JavaScript.
 cs-i18n.workspace = true
@@ -45,9 +45,13 @@ fluent-bundle = "0.16"
 notify.workspace = true
 
 [features]
+default = ["app", "ai"]
+# L'app: spazi, editor, esportazione, cifratura, sincronizzazione dalla parte di chi scrive.
+# `scrivistorie-server` si compila senza (docs/utenti.md, «Nel browser solo l'account»): tiene
+# solo gli account e l'archivio delle buste.
+app = ["dep:cs-schema", "dep:cs-model", "dep:cs-import", "dep:cs-crypto", "dep:cs-store", "dep:cs-spell", "dep:futures-util", "tokio/io-std", "tokio/io-util", "tokio/process", "cs-export/pdf"]
 # L'integrazione con l'AI (docs/ai.md, docs/ai-piano.md). Si può compilare senza.
-default = ["ai"]
-ai = ["dep:cs-ai", "dep:async-trait"]
+ai = ["app", "dep:cs-ai", "dep:async-trait"]
 
 [dev-dependencies]
 regex-lite = "0.1"

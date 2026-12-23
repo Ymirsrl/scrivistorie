@@ -208,9 +208,9 @@ async fn run(args: Args) -> Result<(), Box<dyn std::error::Error>> {
     allowed_origins.extend(cfg.url.iter().map(|u| u.trim_end_matches('/').to_owned()));
     allowed_origins.extend(args.allow_origin);
 
-    let mut state = AppState::with_workspace(None, Arc::new(AuthConfig { token: None, allowed_origins }), None, false);
-    state.build = Arc::from(cs_web::build_id().as_str());
     let users = Arc::new(Users::open(&data)?);
+    let mut state = AppState::server(Arc::new(AuthConfig { token: None, allowed_origins }), Arc::clone(&users));
+    state.build = Arc::from(cs_web::build_id().as_str());
     // Senza account, il primo si crea con un invito da amministratore stampato qui.
     if users.is_empty() {
         let token = users.create_invite(None, true)?;
@@ -282,7 +282,7 @@ async fn run(args: Args) -> Result<(), Box<dyn std::error::Error>> {
             println!("Attenzione: manca il testo «{name}» per l'iscrizione: scrivilo in {} (Markdown) o indica [iscrizioni] {name} = \"https://…\".", file.display());
         }
     }
-    posta::spawn(Arc::clone(&users), postino);
+    posta::spawn(users, postino);
     // La sincronizzazione: solo buste, in <dati>/sync.
     let sync = {
         let (dir, limiti) = (data.join("sync"), cfg.sincronizzazione.limiti());
@@ -298,7 +298,6 @@ async fn run(args: Args) -> Result<(), Box<dyn std::error::Error>> {
     );
     // I pacchetti di lingua: in <dati>/lingue, osservata (anche `scrivistorie-server lingua …`).
     let state = state
-        .with_users(users)
         .with_server_options(options)
         .with_sync(Arc::new(sync))
         .with_lingue_dir(data.join(cs_web::LINGUE_DIR))

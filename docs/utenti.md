@@ -437,6 +437,27 @@ tiene solo gli account e la sincronizzazione, che vede solo buste cifrate.
   `condivisione`, `sincro`, `sync`, `collegamento`) girano senza `Core`, come quello vero; e2e
   `utenti.cjs` e `iscrizione.cjs` senza opzioni nascoste.
 
+### Il server compilato senza l'app (23 dicembre 2026)
+
+Dal 3 dicembre il server non serviva più l'editor, ma il suo eseguibile ne conteneva ancora tutto
+il codice (il router si sceglie all'avvio) e le pagine dell'account caricavano il JavaScript
+dell'app. Ora:
+
+- `cs-web` ha la funzionalità **`app`** (predefinita, e compresa in `ai`): spazi, editor,
+  esportazione, importazione, cifratura, dizionari e sincronizzazione dalla parte di chi scrive.
+  `cs-server` si compila senza: niente Typst, AI, importazione e dizionari tra le dipendenze.
+  Vale compilandolo da solo (`cargo build -p cs-server`); con tutto il workspace Cargo unisce le
+  funzionalità e il codice dell'app entra, ma le sue route no.
+- Le pagine dell'account hanno il loro pacchetto, `web/src/account-pagina.js` →
+  `dist/account.js`, senza editor né htmx. Sul server `/static/app.js` e `/static/htmx.min.js`
+  rispondono 404.
+- `accounts`, `iscrizione`, `profilo`, `sync`, `collega`, `lingue`, `comuni` (chi è entrato,
+  versione, spegnimento) e `pagine` (dal modello alla risposta) sono i moduli che restano nel
+  server; lo stato si crea con `AppState::server`.
+- `cs-core` resta tra le dipendenze del server: ne usa chi fa la richiesta (`Actor`), gli errori
+  e le date.
+- Prova: `il_server_non_ha_l_editor` (`tests/server_mode.rs`).
+
 ### Quota di sincronizzazione per persona (3 dicembre 2026)
 
 - La quota del server (`[sincronizzazione] quota_mb`) vale per chi non ne ha una sua.
@@ -604,7 +625,7 @@ fissato nel file del server. Prova: `conferma_rimandata_non_salta_l_approvazione
 
 ### Correzioni dopo la verifica generale (30 novembre 2026)
 
-Da `reports/Correzioni verifica generale.md`:
+Dalla verifica generale:
 
 - **Link nelle mail.** Senza `--url` (o `url` nel file) i link delle mail (password nuova,
   conferme, inviti, annullamento dell'eliminazione) prendevano l'indirizzo dall'header `Host`
@@ -642,7 +663,7 @@ Prove: `tests/server_mode.rs` (`richieste_da_altri_siti_e_cookie_sicuro`,
 
 ### Correzioni dopo la revisione EN (3 dicembre 2026)
 
-Da `reports/Correzioni revisione sicurezza EN.md`:
+Dalla revisione EN:
 
 - **Link per una password nuova**: cambiando la password (a mano, con un link o dalla riga di
   comando) i link `password` mandati prima non valgono più. Prima un link ancora valido (7

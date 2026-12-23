@@ -16,6 +16,7 @@ use crate::{router, AppState};
 /// aborts the loop.
 pub fn spawn_maintenance(state: &AppState) {
     let state = state.clone();
+    #[cfg(feature = "app")]
     if state.users.is_none() {
         // Nell'app: gli spazi cifrati si bloccano da soli dopo un po' senza attività, e la
         // sincronizzazione con il server.
@@ -42,21 +43,28 @@ pub fn spawn_maintenance(state: &AppState) {
                     _ => {}
                 }
             }
-            let Some(ws) = state.workspace() else { continue };
-            let core = Arc::clone(&ws.core);
-            let media = Arc::clone(&core);
-            match cs_i18n::spawn_blocking(move || core.purge_expired_trash()).await {
-                Ok(Ok(n)) if n > 0 => tracing::info!(eliminati = n, "cestino: oggetti scaduti eliminati"),
-                Ok(Err(e)) => tracing::warn!("pulizia del cestino non riuscita: {e}"),
-                _ => {}
-            }
-            match cs_i18n::spawn_blocking(move || media.purge_unused_media()).await {
-                Ok(Ok(n)) if n > 0 => tracing::info!(eliminate = n, "immagini non più usate eliminate"),
-                Ok(Err(e)) => tracing::warn!("pulizia delle immagini non riuscita: {e}"),
-                _ => {}
-            }
+            #[cfg(feature = "app")]
+            pulisci_cartella(&state).await;
         }
     });
+}
+
+/// Nella cartella aperta in quel momento, se c'è: il cestino scaduto e le immagini non più usate.
+#[cfg(feature = "app")]
+async fn pulisci_cartella(state: &AppState) {
+    let Some(ws) = state.workspace() else { return };
+    let core = Arc::clone(&ws.core);
+    let media = Arc::clone(&core);
+    match cs_i18n::spawn_blocking(move || core.purge_expired_trash()).await {
+        Ok(Ok(n)) if n > 0 => tracing::info!(eliminati = n, "cestino: oggetti scaduti eliminati"),
+        Ok(Err(e)) => tracing::warn!("pulizia del cestino non riuscita: {e}"),
+        _ => {}
+    }
+    match cs_i18n::spawn_blocking(move || media.purge_unused_media()).await {
+        Ok(Ok(n)) if n > 0 => tracing::info!(eliminate = n, "immagini non più usate eliminate"),
+        Ok(Err(e)) => tracing::warn!("pulizia delle immagini non riuscita: {e}"),
+        _ => {}
+    }
 }
 
 /// Serves the app until Ctrl+C (or SIGTERM) or the shutdown command arrives.
@@ -69,6 +77,7 @@ pub fn spawn_maintenance(state: &AppState) {
 /// before forcing the exit. Returns the [`std::io::Result`] of the serve loop.
 pub async fn serve(listener: tokio::net::TcpListener, state: AppState) -> std::io::Result<()> {
     let shutdown = Arc::clone(&state.shutdown);
+    #[cfg(feature = "app")]
     let before_exit = state.clone();
     let app = router(state);
     // L'indirizzo di chi si collega serve al limite sui moduli pubblici (iscrizione).
@@ -81,6 +90,7 @@ pub async fn serve(listener: tokio::net::TcpListener, state: AppState) -> std::i
             }
             tracing::info!("arresto");
             // Gli spazi cifrati aperti si bloccano: l'istantanea della cache si salva cifrata.
+            #[cfg(feature = "app")]
             crate::cifratura::lock_all(&before_exit).await;
             // Le connessioni ancora aperte (le WebSocket delle schede) hanno qualche istante
             // per chiudersi; poi si esce comunque.

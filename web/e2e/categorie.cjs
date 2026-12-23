@@ -59,11 +59,22 @@ const log = (...a) => console.log('•', ...a);
     await page.waitForSelector('#details .tag-chip:has-text("#Montagne")');
     await page.click('#details .tag-chip:has-text("#Montagne") .chip-x');
     await page.waitForFunction(() => !document.querySelector('#details .tag-chip')?.textContent.includes('Montagne') && document.querySelectorAll('#details .tag-chip').length === 1);
-    await sleep(300); // htmx collega i moduli nuovi dopo lo scambio
     await page.selectOption('#details select[name=categoria]', { label: 'Luoghi › Montagna' });
     await page.waitForSelector('#details .cat-chip:has-text("Luoghi › Montagna")');
     if (process.env.SHOT) await page.screenshot({ path: path.join(SP, 'categorie-dettagli-shot.png') });
     log('tag e categoria nei dettagli');
+
+    // Un aggiornamento del pannello che arriva mentre si scrive non cancella il testo.
+    let arrivata; const risposta = new Promise((r) => { arrivata = r; });
+    await page.route('**/details', async (route) => { await sleep(400); await route.continue(); arrivata(); }, { times: 1 });
+    await page.evaluate(() => { document.activeElement.blur(); window.scrivistorie.refreshDetails(); });
+    await page.click('#details .field-tags .label-add input[name=tag]');
+    await page.keyboard.type('valanga');
+    await risposta; await sleep(300);
+    assert.equal(await page.inputValue('#details .field-tags .label-add input[name=tag]'), 'valanga');
+    await page.keyboard.press('Enter');
+    await page.waitForSelector('#details .tag-chip:has-text("#valanga")');
+    log('il testo scritto resta quando arriva un aggiornamento');
 
     // 3. La scheda Categorie: conteggi, elenco per categoria e per tag.
     await page.click('.view-tabs [data-view="categories"]');

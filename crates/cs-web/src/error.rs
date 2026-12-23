@@ -144,7 +144,7 @@ pub(crate) async fn nascondi_interni(req: axum::extract::Request, next: axum::mi
     (generico.status, Json(&generico)).into_response()
 }
 
-#[cfg(test)]
+#[cfg(all(test, feature = "app"))]
 mod tests {
     use super::*;
     use axum::body::Body;

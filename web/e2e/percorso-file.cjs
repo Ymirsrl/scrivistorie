@@ -43,7 +43,7 @@ const log = (...a) => console.log('•', ...a);
     await page.waitForSelector('#details .field-id code');
     const labels = await page.$$eval('#details .details-body section:first-of-type .field', (fs) => fs.map((f) => (f.querySelector('label, .field-label') || {}).textContent));
     log('proprietà:', labels.join(' | '));
-    assert.deepStrictEqual(labels.slice(0, 5), ['Tipo', 'Titolo', 'Quando', 'Lingua', 'ID']);
+    assert.deepStrictEqual(labels.slice(0, 6), ['Tipo', 'Titolo', 'Autore', 'Quando', 'Lingua', 'ID']);
     assert.strictEqual(await page.textContent('#details .field-id code'), id);
     await page.click('#details .id-copy');
     await page.waitForFunction(async (id) => (await navigator.clipboard.readText()) === id, id);
@@ -53,7 +53,7 @@ const log = (...a) => console.log('•', ...a);
     await row.hover(); await row.locator('[data-row-menu]').click();
     const items = await page.locator('.row-popup button').allTextContents();
     log('menu:', items.join(' | '));
-    assert.deepStrictEqual(items, ['Rinomina', 'Duplica', 'Copia', 'Grafo', 'Linea del tempo', 'Cronologia e versioni…', 'Salva una versione…', 'Elimina la cronologia…', 'Condividi…', 'Mostra nella cartella', 'Copia il percorso del file', 'Sposta in un altro spazio…', 'Sposta nel cestino']);
+    assert.deepStrictEqual(items, ['Rinomina', 'Duplica', 'Dividi…', 'Copia', 'Grafo', 'Linea del tempo', 'Cronologia e versioni…', 'Salva una versione…', 'Elimina la cronologia…', 'Condividi…', 'Mostra nella cartella', 'Copia il percorso del file', 'Sposta in un altro spazio…', 'Sposta nel cestino']);
     // Separatori tra i gruppi: copia, grafo, cronologia, condivisione e file, voce distruttiva.
     assert.strictEqual(await page.locator('.row-popup hr').count(), 4);
     await page.keyboard.press('Escape');

@@ -70,7 +70,7 @@ const start = () => spawn(BIN, ['--data', DATA, '--bind', `127.0.0.1:${PORT}`, '
     // Controlli secondo il genere; il valore vecchio "tanti" segnalato; "umore" negli altri campi.
     const labels = await page.$$eval('#details form.field[data-field] > label', (l) => l.map((x) => x.textContent.trim()));
     log('campi:', labels.join(', '));
-    assert.deepStrictEqual(labels.slice(0, 10), ['Nome', 'Ritratto', 'Quando', 'Età', 'Data di nascita', 'Ruolo', 'Generi', 'Temi', 'Vivo', 'Sito']);
+    assert.deepStrictEqual(labels.slice(0, 11), ['Nome', 'Autore', 'Ritratto', 'Quando', 'Età', 'Data di nascita', 'Ruolo', 'Generi', 'Temi', 'Vivo', 'Sito']);
     assert.ok(await field('eta').evaluate((f) => f.classList.contains('field-invalid')));
     assert.strictEqual(await field('eta').locator('input[name=value]').inputValue(), 'tanti');
     assert.ok((await page.textContent('#details')).includes('Altri campi'));

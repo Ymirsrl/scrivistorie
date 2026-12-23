@@ -34,7 +34,12 @@ function png(w, h, rgb) {
   const files = path.join(SP, 'immagini-file'); fs.mkdirSync(files, { recursive: true });
   const mappa = path.join(files, 'Mappa della valle.png'); fs.writeFileSync(mappa, png(300, 200, [60, 110, 143]));
   const rifugio = path.join(files, 'rifugio.png'); fs.writeFileSync(rifugio, png(120, 160, [143, 90, 60]));
-  const srv = spawn(BIN, ['--data', DATA, '--bind', `127.0.0.1:${PORT}`, '--token', 't', '--no-browser'], { stdio: 'ignore' }); await sleep(1000);
+  const srv = spawn(BIN, ['--data', DATA, '--bind', `127.0.0.1:${PORT}`, '--token', 't', '--no-browser'], {
+    stdio: 'ignore',
+    // Le immagini esterne si scaricano solo da indirizzi pubblici; il sito della prova è su 127.0.0.1.
+    env: { ...process.env, SCRIVISTORIE_PROVA_IMMAGINI_LOCALI: '1' },
+  });
+  await sleep(1000);
   const browser = await chromium.launch(); const page = await browser.newPage({ viewport: { width: 1300, height: 900 } });
   const errs = []; page.on('pageerror', (e) => errs.push(e.message));
   const objects = () => {
@@ -120,6 +125,7 @@ function png(w, h, rgb) {
     assert.ok((await page.textContent('#details .image-list li.missing')).includes('Pictures/perduta.jpg'));
     const missingText = await page.locator('.pane.active .cs-figure-missing').innerText();
     log('mancante:', missingText.replace(/\n/g, ' | '));
+    assert.ok(!missingText.includes('null'), missingText);
     assert.ok(missingText.includes('Foto perduta') && missingText.includes('Pictures/perduta.jpg'));
     const [chooser2] = await Promise.all([page.waitForEvent('filechooser'), page.click('.pane.active .cs-figure-choose')]);
     await chooser2.setFiles(rifugio);
@@ -145,6 +151,7 @@ function png(w, h, rgb) {
     await page.waitForFunction(() => [...document.querySelectorAll('.pane.active .cs-figure-img')].every((i) => i.complete && i.naturalWidth > 0));
     // Nei dettagli l'elenco delle immagini, con le miniature (copie ridotte); un clic porta
     // all'immagine.
+    await page.waitForSelector('#details .details-head h2:text-is("Testo")');
     await page.waitForSelector('#details .image-list li img');
     const items = await page.$$eval('#details .image-list li', (l) => l.map((li) => [li.textContent.replace(/\s+/g, ' ').trim(), li.querySelector('img')?.getAttribute('src')]));
     log('immagini nei dettagli:', JSON.stringify(items));

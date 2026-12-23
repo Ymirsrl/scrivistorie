@@ -238,7 +238,7 @@ esbuild in `web/`), Fluent (`locales/{it,en}`), Playwright per l'e2e.
   figli sotto il documento; nel documento i blocchi di «Uno» sono evidenziati come eliminazione
   con un riquadro «…copiati in «Uno»»; «Accetta» → quei blocchi spariscono, quelli di «Due» restano.
   Scrive «OK» alla fine.
-- [ ] **Step 2:** `cargo build -p cs-desktop -p cs-server && NODE_PATH=/home/franz/.volta/tools/image/packages/playwright/lib/node_modules node web/e2e/dividi.cjs /tmp/cs-e2e target/debug/scrivistorie` → FAIL (voce assente).
+- [ ] **Step 2:** `cargo build -p cs-desktop -p cs-server && NODE_PATH=$(npm root -g) node web/e2e/dividi.cjs /tmp/cs-e2e target/debug/scrivistorie` → FAIL (voce assente).
 - [ ] **Step 3:** dialogo come nello schizzo dello spec: radio dei marcatori da `marcatori`
   (etichette «Titolo N», «Cambio scena»), select dei `tipi`, anteprima ricaricata a ogni
   cambio (`anteprima: true`), nota sul testo che resta, pulsanti Annulla / Dividi. Dopo

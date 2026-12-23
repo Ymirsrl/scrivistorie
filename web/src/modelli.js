@@ -4,7 +4,7 @@
 
 import { request } from './api.js';
 import { el, dialog } from './people.js';
-import { confirmDialog } from './rowmenu.js';
+import { confirmDialog } from './conferma.js';
 import { t as tr } from './i18n.js';
 
 const api = {

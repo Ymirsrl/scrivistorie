@@ -501,15 +501,6 @@ impl Calendars {
         Ok(pos)
     }
 
-    /// The axis position of a date read from a JSON value (see [`StoryDate::from_value`]),
-    /// valid and inside the years covered.
-    ///
-    /// `None` when the value is not a story date, the date is invalid, or its position does
-    /// not exist.
-    pub fn position_of_value(&self, v: &Value) -> Option<f64> {
-        StoryDate::from_value(v).and_then(|d| self.position(&d).ok())
-    }
-
     /// The date in its own calendar (`Calendar::show`), as it reads.
     ///
     /// `None` only when the date's calendar is not part of this family.
@@ -633,11 +624,6 @@ impl SpaceCalendars {
     /// The family that a calendar with the given id belongs to, if any.
     pub fn family_of(&self, calendar: Uuid) -> Option<&Family> {
         self.families.iter().find(|f| f.calendars.list.iter().any(|c| c.id == calendar))
-    }
-
-    /// The index in `families` of the family that owns the given calendar, if it is listed.
-    pub fn family_index_of(&self, calendar: Uuid) -> Option<usize> {
-        self.families.iter().position(|f| f.calendars.list.iter().any(|c| c.id == calendar))
     }
 
     /// The calendar with the given id, searching across all the families of the space.

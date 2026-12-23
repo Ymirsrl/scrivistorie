@@ -99,7 +99,7 @@ e il modulo «Altra relazione» la propongono come prima scelta.
   `docs/segnalibri.md` (una riga), `README.md` («Stato»)
 - `web/dist/` rigenerato
 
-- [ ] **Passo 1:** passo e2e nuovo; `cargo build -p cs-desktop -p cs-server && NODE_PATH=/home/franz/.volta/tools/image/packages/playwright/lib/node_modules node web/e2e/segnalibri.cjs /tmp/cs-e2e target/debug/scrivistorie` → FAIL.
+- [ ] **Passo 1:** passo e2e nuovo; `cargo build -p cs-desktop -p cs-server && NODE_PATH=$(npm root -g) node web/e2e/segnalibri.cjs /tmp/cs-e2e target/debug/scrivistorie` → FAIL.
 - [ ] **Passo 2:** implementare; `cd web && npm run build && npm test`; ricompilare.
 - [ ] **Passo 3:** e2e `segnalibri.cjs` e `documenti.cjs` → «OK».
 - [ ] **Passo 4:** documentazione; `cargo test --workspace`, clippy.

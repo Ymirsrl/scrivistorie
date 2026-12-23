@@ -280,7 +280,6 @@ det-unlink = Remove the link
 det-add-more = + Add to “{ $rel }”
 det-other-relation = + Relation
 det-free-relation-option = Custom name…
-det-relation-name = relation name
 det-relation-name-optional = relation name (empty: link)
 det-relation-name-label = Relation name
 det-link-search = search for the item to link…

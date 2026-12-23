@@ -543,7 +543,7 @@ Sul server: `PUT|DELETE /api/sync/spazi/{id}/cessione`, `POST …/cessione/accet
 
 ## File di condivisione firmati (30 novembre 2026)
 
-Dalla revisione di sicurezza del 30 novembre (`reports/Revisione sicurezza cs-crypto.md`, A2).
+Dalla revisione di sicurezza del 30 novembre (A2).
 Chi riceve dei documenti non ha il registro dello spazio (non ha la chiave dello spazio): il
 suo file di condivisione arrivava e si applicava **senza guardare la firma**. Un server ostile
 poteva mettere una chiave della condivisione e delle chiavi degli oggetti sue (X-Wing non dice
@@ -621,7 +621,7 @@ Chi riceve lo spazio ceduto a sé diventa proprietario e non ha niente da accett
 
 ## Togliere un membro toglie anche i documenti (30 novembre 2026)
 
-Dalla verifica generale (`reports/Correzioni verifica generale.md`, 2.1). Chi aveva ricevuto dei
+Dalla verifica generale (2.1). Chi aveva ricevuto dei
 documenti e poi tutto lo spazio, tolto dallo spazio, teneva i documenti: sul server restavano le
 righe `condivisi` e `visibili` (e `accesso` ripiegava su quelle), e l'app del proprietario gli
 rifaceva la chiave della condivisione insieme a quella nuova dello spazio. Ora:
@@ -637,7 +637,7 @@ Prove: `cs-sync` `togliere_un_membro_toglie_i_documenti`, `tests/documenti.rs`
 
 ## Versioni degli oggetti confermate dal proprietario (30 novembre 2026)
 
-Dalla verifica generale (`reports/Correzioni verifica generale.md`, 2.6). Chi riceve dei
+Dalla verifica generale (2.6). Chi riceve dei
 documenti non ha il registro dello spazio: il server gli poteva rimandare una **versione
 vecchia** di un oggetto, firmata dal proprietario (la firma era valida, la versione no), o
 un'**eliminazione inventata**, e l'app la applicava. Peggio: se poi la persona modificava il

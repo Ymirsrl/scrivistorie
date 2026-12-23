@@ -19,7 +19,7 @@ use serde::{Deserialize, Serialize};
 use uuid::Uuid;
 
 use crate::iscrizione::ClientIp;
-use crate::ui::render;
+use crate::pagine::render;
 use crate::{ApiError, AppState};
 #[allow(unused_imports)] // i filtri dei modelli (`t`, `ui_lang`…)
 use crate::i18n::filters;

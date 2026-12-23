@@ -780,3 +780,17 @@ l'account»). Il pacchetto si sostituisce dall'app, come file JSON semplice; un 
 - Nel file del server, `[pacchetto_standard] chiavi = ["<base64>"]`: con almeno una chiave, `PUT /api/schema/standard` accetta solo pacchetti firmati da una di quelle (422 con il motivo: non firmato, chiave non ammessa, testo cambiato dopo la firma). Così un account amministratore rubato non basta per cambiare lo schema di tutti. Senza chiavi, si accetta anche un pacchetto firmato (la firma si controlla) o semplice, come prima; nell'app vale lo stesso.
 - La firma si controlla quando il pacchetto arriva; accanto resta `schema/standard/pacchetto.firma.json` (impronta della chiave e del testo), e il dialogo mostra «✓ Firmato da …» finché il pacchetto in uso è quel testo. Un file del pacchetto cambiato a mano sul disco non si ricontrolla: chi scrive nella cartella dei dati può cambiare anche il file del server.
 - `crates/cs-web/src/firma_pacchetto.rs`; prove: `firma_pacchetto::tests`, `tests/api.rs` (`pacchetto_standard_firmato`).
+
+## Il pannello dei dettagli non perde ciò che si scrive (23 dicembre 2026)
+
+- **Invio dato subito dopo un ridisegno.** htmx collega i moduli nuovi alla fine dello scambio, e
+  per impostazione aspettava 20 ms: in quel momento Invio era l'invio normale del browser, che
+  ricaricava la pagina (`?azione=aggiungi&tag=…`) e perdeva il valore. Valeva per i dettagli e per
+  «Tipi e campi…». Ora `defaultSettleDelay` è 0 (`base.html`): i moduli sono collegati insieme allo
+  scambio.
+- **Aggiornamento arrivato mentre si scrive.** `refreshDetails` non parte se il cursore è in un
+  campo, ma una richiesta già partita ridisegnava lo stesso il pannello. Ora la risposta si scarta
+  se riguarda l'elemento mostrato (`keepTypedDetails` in `main.js`); gli aggiornamenti forzati, come
+  dopo un valore rifiutato, passano sempre.
+- Prove: `web/e2e/categorie.cjs` (anche il testo che resta), `tipi-campi.cjs`, `riferimenti.cjs`,
+  `lingua.cjs`.

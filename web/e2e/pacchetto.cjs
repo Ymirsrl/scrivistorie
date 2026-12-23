@@ -104,6 +104,8 @@ function grepFiles(dir, needle) {
 
     // Tag tra alias e categorie, con il titolo «Tag».
     await page.click('.tab .tab-title:text("Diario di montagna")');
+    // Il pannello può mostrare ancora «Seconda pagina»: si aspetta quello del diario.
+    await page.waitForSelector('#details .details-head h2:text-is("Diario di montagna")');
     await page.waitForSelector('#details .field-tags input[name=tag]');
     const labels = await page.locator('#details section').first().locator('.field-label, label').allTextContents();
     const order = labels.map((t) => t.trim()).filter((t) => ['Alias', 'Tag', 'Categorie'].includes(t));

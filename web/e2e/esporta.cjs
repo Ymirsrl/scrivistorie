@@ -105,7 +105,7 @@ const log = (...a) => console.log('•', ...a);
     assert.ok(f.text.startsWith('// nome: Manoscritto A4') && f.text.includes('#strong[tardi]'), f.text.slice(0, 200));
     await page.screenshot({ path: path.join(SP, 'esporta.png') });
 
-    // Word, per InDesign: niente modello di pagina; il file si apre con python-docx.
+    // Word, per InDesign: niente modello di pagina; si leggono stili e testo dei paragrafi.
     await page.click('#details [data-action="export"]');
     await page.selectOption('#export-dialog select[name=format]', 'docx');
     assert.ok(await page.isHidden('#export-dialog .export-template'), 'il DOCX non usa modelli di pagina');
@@ -113,9 +113,18 @@ const log = (...a) => console.log('•', ...a);
     assert.strictEqual(dx.suggestedFilename(), 'Il ritorno.docx');
     const docxFile = path.join(SP, 'esporta-ritorno.docx'); await dx.saveAs(docxFile);
     const py = require('child_process').spawnSync('python3', ['-I', '-c',
-      'import docx,sys; d=docx.Document(sys.argv[1]); print("|".join(p.style.name+":"+p.text for p in d.paragraphs))', docxFile], { encoding: 'utf8' });
+      `import sys, zipfile
+import xml.etree.ElementTree as ET
+W = '{http://schemas.openxmlformats.org/wordprocessingml/2006/main}'
+z = zipfile.ZipFile(sys.argv[1])
+nomi = {s.get(W + 'styleId'): s.find(W + 'name').get(W + 'val') for s in ET.fromstring(z.read('word/styles.xml')).iter(W + 'style')}
+def riga(p):
+    stile = p.find(W + 'pPr/' + W + 'pStyle')
+    nome = nomi[stile.get(W + 'val')] if stile is not None else 'Normal'
+    return nome + ':' + ''.join(t.text or '' for t in p.iter(W + 't'))
+print('|'.join(riga(p) for p in ET.fromstring(z.read('word/document.xml')).iter(W + 'p')))`, docxFile], { encoding: 'utf8' });
     log('docx:', py.stdout.trim(), py.stderr.trim());
-    assert.ok(py.stdout.startsWith('Heading 1:Il ritorno|Normal:Era tardi.'), py.stdout + py.stderr);
+    assert.ok(py.stdout.startsWith('heading 1:Il ritorno|Normal:Era tardi.'), py.stdout + py.stderr);
 
     // OpenDocument: stesso dialogo, niente modello di pagina; zip con `mimetype` per primo, non compresso.
     await page.click('#details [data-action="export"]');

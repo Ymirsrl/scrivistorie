@@ -4,7 +4,7 @@
 
 import { request, say } from './api.js';
 import { dialog, el, fmtBytes, PER_INDIRIZZI, PER_NOMI_UTENTE } from './people.js';
-import { confirmDialog } from './rowmenu.js';
+import { confirmDialog } from './conferma.js';
 import { ensureKeyring, unlockSpace } from './cifratura.js';
 import { t, uiLang } from './i18n.js';
 import { buttonBusy, spinner } from './busy.js';

@@ -6,7 +6,7 @@
 use askama::Template;
 use axum::extract::{Path, Query, State};
 use axum::http::{HeaderMap, HeaderValue, StatusCode};
-use axum::response::{Html, IntoResponse, Response};
+use axum::response::{IntoResponse, Response};
 use axum::routing::{delete, get, post};
 use axum::{Extension, Form, Router};
 use cs_core::SpaceKind;
@@ -19,14 +19,12 @@ use serde::Deserialize;
 use serde_json::Value;
 use uuid::Uuid;
 
+pub(crate) use crate::pagine::{render, UiResult};
 use crate::routes::blocking;
 use crate::{ApiError, AppState};
 #[allow(unused_imports)] // i filtri dei modelli (`t`, `ui_lang`…)
 use crate::i18n::filters;
 
-/// The result type of the UI handlers: an HTTP response, or an [`ApiError`] already
-/// rendered (its `link` field carries a pending link confirmation for the details panel).
-pub(crate) type UiResult = Result<Response, ApiError>;
 
 /// The name of a role as the pages and JavaScript use it (`data-role`, the Italian keys of
 /// the UI): `proprietario`, `editor`, `commentatore`, `lettore`; empty when there is no
@@ -160,15 +158,6 @@ pub(crate) fn router() -> Router<AppState> {
         .route("/ui/spaces/{space}/objects/{id}/rel-attr", post(set_rel_attr))
         .route("/ui/spaces/{space}/objects/{id}/comments/{cid}/status", post(comment_status))
         .route("/ui/spaces/{space}/objects/{id}/comments/{cid}", delete(comment_delete))
-}
-
-/// Renders a template into an HTML response, converting a template failure into a 500
-/// `ApiError` labeled `"template"`.
-pub(crate) fn render(t: impl Template) -> UiResult {
-    let html = t
-        .render()
-        .map_err(|e| ApiError::new(StatusCode::INTERNAL_SERVER_ERROR, "template", e.to_string()))?;
-    Ok(Html(html).into_response())
 }
 
 // --- pagine ------------------------------------------------------------------

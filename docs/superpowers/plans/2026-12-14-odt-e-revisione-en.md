@@ -3,7 +3,7 @@
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
 **Obiettivo:** (A) esportare in ODT (OpenDocument Text) con le stesse capacità del DOCX;
-(B) chiudere i punti «Resta» di `reports/Correzioni revisione sicurezza EN.md`: 1.1, F7, 1.6,
+(B) chiudere i punti rimasti della revisione EN: 1.1, F7, 1.6,
 1.10, F8, F9, F10, F11.
 
 **Architettura:** (A) un modulo `crates/cs-export/src/odt.rs` accanto a `docx.rs`, che scrive lo zip
@@ -16,8 +16,8 @@ chiede `CLAUDE.md` per le funzioni di sicurezza.
 `flate2`/`crc32fast` come `docx.rs`, LibreOffice (`soffice`) per la prova di apertura.
 
 **Spec:** richiesta dell'utente del 14 dicembre 2026; `docs/esportazione.md` («Formati non ancora
-fatti»: ODT con gli stessi stili con nome del DOCX); `reports/Revisione sicurezza e miglioramenti
-EN.md` (§1.1, §1.6, §1.10, F7–F11) e `reports/Correzioni revisione sicurezza EN.md` («Resta»).
+fatti»: ODT con gli stessi stili con nome del DOCX); revisione di
+sicurezza EN (§1.1, §1.6, §1.10, F7–F11).
 
 ## Global Constraints
 
@@ -178,5 +178,4 @@ ricorsioni su pacchetti e importazioni (oltre: errore tradotto).
   `permesso_tolto_durante_il_lotto` (o, se una corsa non si riproduce in un test, la prova che
   l'autorizzazione avviene sotto il lock: dillo nel rapporto), `synced_writes_pulito_se_invariato`.
 - [ ] RED → implementare → GREEN; `cargo test --workspace`; clippy.
-- [ ] Aggiorna `reports/Correzioni revisione sicurezza EN.md` («Resta» → fatti, con le prove) e
-  `README.md` («Da fare»).
+- [ ] Aggiorna il rapporto della revisione EN (con le prove) e `README.md` («Da fare»).

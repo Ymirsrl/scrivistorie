@@ -31,6 +31,8 @@ use std::path::{Path, PathBuf};
 
 use serde::{Deserialize, Serialize};
 
+pub use crate::lingue::LingueConfig;
+
 /// Default address: this computer only, fixed port.
 pub const DEFAULT_BIND: &str = "127.0.0.1:4321";
 
@@ -99,27 +101,6 @@ impl Default for Config {
             lingue: Default::default(),
             other: Default::default(),
         }
-    }
-}
-
-/// La sezione `[lingue]` della configurazione (dell'app e del server). Come il resto della
-/// configurazione dell'app, le voci sconosciute si tengono così come sono (`other`); il server
-/// le rifiuta con la sua sezione (`cs-server`, `config::LingueServer`).
-#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
-pub struct LingueConfig {
-    /// L'indirizzo del catalogo firmato delle lingue; vuoto o assente: quello incorporato
-    /// (oggi nessuno, dunque «non configurato»).
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub catalogo: Option<String>,
-    /// Le voci sconosciute, tenute così come sono.
-    #[serde(flatten)]
-    pub other: toml::Table,
-}
-
-impl LingueConfig {
-    /// Niente da scrivere: nessun catalogo scelto e nessuna voce sconosciuta.
-    fn is_default(&self) -> bool {
-        self.catalogo.is_none() && self.other.is_empty()
     }
 }
 

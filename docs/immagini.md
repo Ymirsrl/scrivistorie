@@ -172,7 +172,7 @@ L'esportazione riceve, accanto al documento, un **fornitore di immagini**: dato 
 
 ## Immagini esterne: solo indirizzi pubblici (30 novembre 2026)
 
-Dalla verifica generale (`reports/Correzioni verifica generale.md`, 4.2). Lo scarico di
+Dalla verifica generale (4.2). Lo scarico di
 un'immagine esterna (`POST /api/spaces/{s}/media/scarica`, solo nell'app) non raggiunge più il
 computer stesso né la rete locale: un indirizzo in un testo importato poteva far fare all'app
 richieste al router di casa o a un servizio sul computer. Si rifiutano `localhost`, gli

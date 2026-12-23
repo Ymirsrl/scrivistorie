@@ -236,13 +236,13 @@ export const ImageNode = Node.create({
       const showMissing = (n) => {
         dom.classList.add('is-missing');
         const where = n.attrs.source || n.attrs.src || '';
-        missing.replaceChildren(
+        missing.replaceChildren(...[
           el('strong', {}, t('det-image-missing')),
           n.attrs.alt ? el('span', { class: 'cs-figure-missing-alt' }, n.attrs.alt) : null,
           where ? el('code', { class: 'cs-figure-missing-src', title: t('w-percorso-originale') }, where) : null,
           options.download && externalUrl(n.attrs) ? button(t('w-scarica'), t('w-scarica-immagine-questo-indirizzo'), download, 'cs-figure-download') : null,
           options.upload ? button(t('w-scegli-file'), t('w-carica-file-questa-immagine'), replace, 'cs-figure-choose') : null,
-        );
+        ].filter(Boolean));
       };
 
       let shownUrl = null;
